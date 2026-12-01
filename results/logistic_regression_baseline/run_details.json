@@ -1,5 +1,5 @@
 {
-  "dataset_sha256": "767a3388ea38ddd04501c4bd4a838a32ee0f0f77fc649f27e03b6695b824c93b",
+  "dataset_sha256": "0d1f93059416cf3c763fc52d9f1492044db4811b1de1cd0b4f71fbaec351adbc",
   "features": [
     "Ec-Dc Orbital Width",
     "REc-RDc Right Orbital Width",
@@ -1065,8 +1065,8 @@
   "max_iter": 1000,
   "class_weight": null,
   "threshold": 0.5,
-  "fit_seconds": 0.022855599992908537,
-  "python_version": "3.14.3",
+  "fit_seconds": 0.0049218750009458745,
+  "python_version": "3.14.10",
   "sklearn_version": "1.8.0",
   "metrics": {
     "Accuracy": 0.8047619047619048,

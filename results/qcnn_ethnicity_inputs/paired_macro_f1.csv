@@ -1,0 +1,4 @@
+,Mean difference,Std,Folds higher,Folds
+QCNN + readout bias minus Tuned QCNN,-0.0003261549313732385,0.015045446604794314,5,15
+Logistic regression + ethnicity interactions minus Logistic regression,0.007237073227776529,0.01768786611328268,10,15
+QCNN + readout bias minus Logistic regression + ethnicity interactions,-0.0008167585787914137,0.018151153102802707,7,15

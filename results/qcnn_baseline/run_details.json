@@ -1,5 +1,5 @@
 {
-  "dataset_sha256": "767a3388ea38ddd04501c4bd4a838a32ee0f0f77fc649f27e03b6695b824c93b",
+  "dataset_sha256": "0d1f93059416cf3c763fc52d9f1492044db4811b1de1cd0b4f71fbaec351adbc",
   "features": [
     "Ec-Dc Orbital Width",
     "REc-RDc Right Orbital Width",
@@ -1911,10 +1911,10 @@
   "threshold": 0.5,
   "validation_clipped_feature_values": 1,
   "test_clipped_feature_values": 3,
-  "selection_seconds": 65.6307154999813,
-  "refit_seconds": 51.024516300007235,
+  "selection_seconds": 20.056399291999696,
+  "refit_seconds": 15.18941475000247,
   "pennylane_version": "0.45.1",
-  "python_version": "3.14.3",
+  "python_version": "3.14.10",
   "metrics": {
     "Accuracy": 0.6904761904761905,
     "Precision (Male)": 0.7154471544715447,

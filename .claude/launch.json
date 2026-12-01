@@ -1,11 +1,1 @@
-{
-  "version": "0.0.1",
-  "configurations": [
-    {
-      "name": "craniolab",
-      "runtimeExecutable": "py",
-      "runtimeArgs": ["-m", "streamlit", "run", "app.py", "--server.headless", "true", "--server.port", "8501"],
-      "port": 8501
-    }
-  ]
-}
+{"version":"0.0.1","configurations":[{"name":"craniolab","runtimeExecutable":".venv/bin/python","runtimeArgs":["-m","streamlit","run","app.py","--server.headless","true","--server.port","8599","--server.address","localhost","--browser.gatherUsageStats","false"],"port":8599}]}

@@ -51,7 +51,7 @@
     "roc_auc": 0.7830135965729187
   },
   "matching_test_measurements_in_training": 1,
-  "python_version": "3.14.3",
+  "python_version": "3.14.10",
   "xgboost_version": "3.4.1",
   "sklearn_version": "1.8.0"
 }

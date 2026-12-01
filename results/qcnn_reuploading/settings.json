@@ -1,0 +1,38 @@
+{
+  "dataset_sha256": "0d1f93059416cf3c763fc52d9f1492044db4811b1de1cd0b4f71fbaec351adbc",
+  "features": [
+    "Ec-Dc Orbital Width",
+    "REc-RDc Right Orbital Width",
+    "LEc-LDc Left Orbital Width",
+    "UMo-Lmo Orbital Height",
+    "RUMo-RLMo Right Orbital Height",
+    "LUMo-LLMo Left Orbital Height",
+    "RAI-LAI Nasal Width",
+    "Rh-Ns Nasal Height"
+  ],
+  "noise": 0.004796766821087323,
+  "tuned": {
+    "inputs": 4
+  },
+  "adopted": {
+    "inputs": 4
+  },
+  "threshold": 0.5,
+  "tested_on_new_folds": {
+    "inputs": 4,
+    "reupload": "separate",
+    "layers": 3
+  },
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "fold_seeds": [
+    101,
+    102,
+    103
+  ],
+  "splits": "validation: inner splits of notebook 16; test: the 15 new folds of notebook 23",
+  "decision_rule": "adopt if mean macro F1 gain > noise and better in at least two thirds of fold-seed pairs"
+}

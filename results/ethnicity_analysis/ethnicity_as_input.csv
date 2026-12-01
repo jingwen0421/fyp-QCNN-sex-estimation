@@ -1,0 +1,5 @@
+Model,Parameters,Accuracy,Macro F1,Uses ethnicity
+Tuned QCNN,24,0.774446386946387,0.7687923661446027,False
+QCNN + readout bias,26,0.7744402527297264,0.7684662112132296,True
+Logistic regression,9,0.767108330266225,0.7620458965642443,False
+Logistic regression + ethnicity interactions,27,0.773813029076187,0.7692829697920208,True

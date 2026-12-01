@@ -4,6 +4,11 @@ numpy
 altair
 pennylane==0.45.1
 joblib
-scikit-learn
+scikit-learn==1.8.0
 xlrd
 openpyxl
+matplotlib
+xgboost==3.4.1
+jupyter
+python-calamine
+tensorflow==2.22.0rc0

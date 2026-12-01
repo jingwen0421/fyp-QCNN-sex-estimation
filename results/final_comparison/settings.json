@@ -1,0 +1,17 @@
+{
+  "dataset_sha256": "0d1f93059416cf3c763fc52d9f1492044db4811b1de1cd0b4f71fbaec351adbc",
+  "folds_from": "notebook 23",
+  "fold_seeds": [
+    101,
+    102,
+    103
+  ],
+  "folds": 5,
+  "repeats": 3,
+  "records": 1042,
+  "threshold": 0.5,
+  "interval": "Wilson 95%, n = records",
+  "group_test": "chi-square on correct (at least 2 of 3 repeats) by ethnicity",
+  "qcnn_predictions_from": "notebook 23",
+  "classical_settings_from": "notebook 03 (baseline_models.py)"
+}

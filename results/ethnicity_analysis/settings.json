@@ -1,0 +1,24 @@
+{
+  "dataset_sha256": "0d1f93059416cf3c763fc52d9f1492044db4811b1de1cd0b4f71fbaec351adbc",
+  "features": [
+    "Ec-Dc Orbital Width",
+    "REc-RDc Right Orbital Width",
+    "LEc-LDc Left Orbital Width",
+    "UMo-Lmo Orbital Height",
+    "RUMo-RLMo Right Orbital Height",
+    "LUMo-LLMo Left Orbital Height",
+    "RAI-LAI Nasal Width",
+    "Rh-Ns Nasal Height"
+  ],
+  "final_model": {
+    "inputs": 4
+  },
+  "test_folds": "the 15 test folds of notebook 23 (fold seeds 101, 102, 103)",
+  "interval": "Wilson 95% interval on the mean accuracy, n = records in the group",
+  "test": "chi-square on correct (in at least 2 of 3 repeats) by ethnicity",
+  "unseen_seeds": [
+    42,
+    123,
+    2026
+  ]
+}

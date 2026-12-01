@@ -1,0 +1,34 @@
+{
+  "dataset_sha256": "0d1f93059416cf3c763fc52d9f1492044db4811b1de1cd0b4f71fbaec351adbc",
+  "features": [
+    "Ec-Dc Orbital Width",
+    "REc-RDc Right Orbital Width",
+    "LEc-LDc Left Orbital Width",
+    "UMo-Lmo Orbital Height",
+    "RUMo-RLMo Right Orbital Height",
+    "LUMo-LLMo Left Orbital Height",
+    "RAI-LAI Nasal Width",
+    "Rh-Ns Nasal Height"
+  ],
+  "fold_seeds": [
+    101,
+    102,
+    103
+  ],
+  "folds": 5,
+  "method": "StratifiedGroupKFold, strata sex x ethnicity, groups of identical measurements; inner validation for early stopping",
+  "models": {
+    "Improved QCNN": {
+      "changes": {},
+      "threshold": 0.5
+    },
+    "Tuned QCNN": {
+      "changes": {
+        "inputs": 4
+      },
+      "threshold": 0.5
+    }
+  },
+  "qcnn_seed": 42,
+  "settings_from": "notebook 22"
+}

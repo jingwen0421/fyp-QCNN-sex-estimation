@@ -1,5 +1,5 @@
 {
-  "workbook_hash": "767a3388ea38ddd04501c4bd4a838a32ee0f0f77fc649f27e03b6695b824c93b",
+  "workbook_hash": "0d1f93059416cf3c763fc52d9f1492044db4811b1de1cd0b4f71fbaec351adbc",
   "features": [
     "Ec-Dc Orbital Width",
     "REc-RDc Right Orbital Width",
@@ -869,5 +869,5 @@
   "max_epochs": 30,
   "batch_size": 32,
   "patience": 5,
-  "reference_hash": "c90a66d700ad10cacb0b7426aaad6b4d2bc39d223f611275c26655350563329d"
+  "reference_hash": "ffdc4514636f0acc10817329fbf81ebefbcf47d1caee6e459f6688ec9bf3dfbc"
 }

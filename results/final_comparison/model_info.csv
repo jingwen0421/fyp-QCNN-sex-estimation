@@ -1,0 +1,7 @@
+Model,Display name,Type,Final model,Parameters,Parameter unit
+Tuned QCNN,QCNN,Quantum,True,24,parameters
+CNN,CNN,Classical,False,1121,parameters
+Improved QCNN,"QCNN (improved, notebook 15)",Quantum,False,34,parameters
+Logistic regression,Logistic regression,Classical,False,9,parameters
+XGBoost,XGBoost,Classical,False,1352,tree nodes
+MLP,MLP,Classical,False,2689,parameters

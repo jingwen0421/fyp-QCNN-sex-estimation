@@ -1,0 +1,25 @@
+{
+  "dataset_sha256": "0d1f93059416cf3c763fc52d9f1492044db4811b1de1cd0b4f71fbaec351adbc",
+  "features": [
+    "Ec-Dc Orbital Width",
+    "REc-RDc Right Orbital Width",
+    "LEc-LDc Left Orbital Width",
+    "UMo-Lmo Orbital Height",
+    "RUMo-RLMo Right Orbital Height",
+    "LUMo-LLMo Left Orbital Height",
+    "RAI-LAI Nasal Width",
+    "Rh-Ns Nasal Height"
+  ],
+  "folds_from": "notebook 14",
+  "seed": 42,
+  "threshold": 0.5,
+  "cnn": {
+    "max_epochs": 150,
+    "patience": 15,
+    "batch_size": 32,
+    "epoch_selection": "GroupShuffleSplit 20% within each training fold, then refit on the full training fold"
+  },
+  "tensorflow_version": "2.22.0-rc0",
+  "xgboost_version": "3.4.1",
+  "sklearn_version": "1.8.0"
+}

@@ -1,0 +1,2 @@
+Experiment,Alternative,Parameters,Macro F1,Current macro F1,Difference,Wins,Losses,Runs,Loss difference,Female recall,Male recall,Seconds,Passes rule
+Class weighting,class_weight = True,24,0.7966927116593631,0.7968688412216911,-0.0001761295623277759,6,9,15,0.00423150510745538,0.7936960933536276,0.8031266681918707,18.778727744333324,False

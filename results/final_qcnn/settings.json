@@ -1,0 +1,63 @@
+{
+  "dataset_sha256": "0d1f93059416cf3c763fc52d9f1492044db4811b1de1cd0b4f71fbaec351adbc",
+  "model": "Final QCNN (tuned, 4 inputs)",
+  "settings_from": "notebook 23",
+  "results_name": "Tuned QCNN",
+  "inputs": {
+    "Ec-Dc Orbital Width": "Orbital width",
+    "UMo-Lmo Orbital Height": "Orbital height",
+    "RAI-LAI Nasal Width": "Nasal width",
+    "Rh-Ns Nasal Height": "Nasal height"
+  },
+  "threshold": 0.5,
+  "label_mapping": {
+    "F": 0,
+    "M": 1
+  },
+  "config": {
+    "inputs": 4,
+    "order": "original",
+    "scaling": "standard",
+    "layers": 2,
+    "learning_rate": 0.01,
+    "batch_size": 32,
+    "max_epochs": 100,
+    "patience": 10,
+    "seed": 42,
+    "init_range": 0.1,
+    "start_scale": 0.5235987755982988,
+    "weight_decay": 0.0,
+    "schedule": "fixed",
+    "class_weight": false,
+    "encoding": "RY",
+    "entangler": "CNOT",
+    "connections": "line",
+    "pooling": "CRY",
+    "shared": true,
+    "readout_wires": "half",
+    "ethnicity": "none",
+    "reupload": "none"
+  },
+  "parameters": 24,
+  "best_epoch": 9,
+  "fitting_records": 833,
+  "stopping_records": 209,
+  "training_range": {
+    "Ec-Dc Orbital Width": [
+      35.556774287093205,
+      50.180675385065314
+    ],
+    "UMo-Lmo Orbital Height": [
+      28.97472729889848,
+      42.48145852829626
+    ],
+    "RAI-LAI Nasal Width": [
+      19.555749159262604,
+      38.7723782110409
+    ],
+    "Rh-Ns Nasal Height": [
+      20.5875465082655,
+      39.9088134055625
+    ]
+  }
+}

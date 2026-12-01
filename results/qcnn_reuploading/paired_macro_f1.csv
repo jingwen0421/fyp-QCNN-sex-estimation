@@ -1,0 +1,3 @@
+,Mean difference,Std,Folds higher,Folds
+"QCNN, re-upload, separate, three layers minus Tuned QCNN",-0.003737342376856101,0.014763128754688486,7,15
+"QCNN, re-upload, separate, three layers minus Logistic regression",0.0030091272035022523,0.020480059854845585,7,15
