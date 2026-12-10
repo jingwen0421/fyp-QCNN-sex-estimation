@@ -1,0 +1,511 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>CranioLab</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0F766E;--teal2:#14B8A6;--ink:#17433F;--muted:#4B6B66;--line:#D6E7E2;--mint:#E8F5F1;--bg:#F7FAF9;--fem:#B45309;--fem2:#F6C89F}
+*{box-sizing:border-box} html,body{margin:0} body{font-family:"Plus Jakarta Sans",-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-size:15.5px;letter-spacing:-.005em;font-feature-settings:"tnum"}
+button,input,select{font-family:inherit} svg text{font-family:"Plus Jakarta Sans",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:20px;height:62px;padding:0 28px;background:rgba(247,250,249,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px} .logo{width:30px;height:30px;border-radius:9px;background:var(--teal);color:#fff;display:grid;place-items:center}
+nav{margin:0 auto;display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px}
+nav a{display:flex;align-items:center;gap:8px;padding:7px 18px;border-radius:999px;font-weight:600;color:var(--muted);cursor:pointer;transition:.2s}
+nav a i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--mint);color:var(--teal);font-size:12px;display:grid;place-items:center;transition:.2s}
+nav a.on{background:var(--ink);color:#fff} nav a.on i{background:var(--teal2);color:#fff}
+.chip{font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:#fff}
+main{padding:2px 2px 28px}
+.screen{display:none} .screen.on{display:block;animation:rise .45s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 28px #0F766E12}
+.screen.on .card,.screen.on .tile,.screen.on .ai{animation:rise .55s cubic-bezier(.2,.9,.3,1) both}
+.screen.on .tile:nth-child(2),.screen.on .ai:nth-child(2){animation-delay:.06s} .screen.on .tile:nth-child(3),.screen.on .ai:nth-child(3){animation-delay:.12s}
+.screen.on .tile:nth-child(4),.screen.on .ai:nth-child(4){animation-delay:.18s} .screen.on .tile:nth-child(5){animation-delay:.24s}
+.g3 .card:nth-child(2),.g3b .card:nth-child(2){animation-delay:.1s} .g3b .card{animation-delay:.2s} .g3b .card:nth-child(2){animation-delay:.28s} .g3b .card:nth-child(3){animation-delay:.36s}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:0}
+.edot.sh1,.lg.sh1{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)} .edot.sh2,.lg.sh2{border-radius:3px}
+.lg{display:inline-block;width:11px;height:11px;border-radius:50%;background:#17433F;margin-right:6px}
+.verdict,.tile .v,.facts b{transition:color .3s}
+.title{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;margin:0 0 12px} .title .n{width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font-size:13px;display:grid;place-items:center}
+.title small{margin-left:auto;font-size:13.5px;font-weight:500;color:var(--muted)}
+.sub{color:var(--muted);font-size:14.5px;margin:-6px 0 12px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);margin-top:8px} .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+
+/* ---------- page 1 ---------- */
+.p1{display:grid;grid-template-columns:430px 1fr;gap:20px;align-items:start}
+.skull{height:300px;background:#FBFCFB;border-radius:12px;margin-bottom:10px} .skull svg{width:100%;height:100%}
+.inp{display:grid;grid-template-columns:30px 1fr 120px;gap:12px;align-items:center;padding:7px 8px;border-radius:12px;transition:.2s}
+.inp.on{background:var(--mint)} .inp > b{width:30px;height:30px;border-radius:9px;background:var(--teal);color:#fff;display:grid;place-items:center}
+.inp .nm{font-weight:600;font-size:16.5px} .inp .nm small{display:block;font-weight:400;font-size:13.5px;color:var(--muted)}
+.fld{display:flex;align-items:center;border:1.5px solid #C9DED9;border-radius:10px;background:var(--bg);transition:.2s} .fld:focus-within{border-color:var(--teal2);box-shadow:0 0 0 4px #14B8A633;background:#fff}
+.fld input{width:100%;border:0;background:none;outline:none;font-size:18px;font-weight:700;color:var(--ink);padding:8px 4px 8px 10px;text-align:right} .fld span{color:var(--muted);font-size:13px;padding-right:10px}
+.inp.warn .fld{border-color:var(--fem)}
+.row{display:flex;gap:10px;margin-top:12px} select{font-size:15px;padding:0 12px;border:1.5px solid #C9DED9;border-radius:10px;background:#fff;color:var(--ink)}
+.btn{flex:1;border:0;border-radius:10px;background:var(--teal);color:#fff;font-size:16.5px;font-weight:700;padding:12px;cursor:pointer;transition:.2s} .btn:hover{background:#0B5F58}
+.result{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:center;background:linear-gradient(135deg,#0F766E,#0B4F4A);color:#fff;border:0}
+.result.fem{background:linear-gradient(135deg,#B45309,#7C3A06)}
+.gauge svg{width:100%} .verdict{font-size:52px;font-weight:800;letter-spacing:-.02em;line-height:1} .vsub{font-size:15px;opacity:.9;margin-top:4px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px} .facts div{background:#ffffff1f;border-radius:12px;padding:10px 12px}
+.facts b{display:block;font-size:26px} .facts span{font-size:13.5px;opacity:.9}
+.needle{transition:transform .9s cubic-bezier(.3,1.4,.5,1);transform-origin:150px 150px}
+.acc{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.ai{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:.25s}
+.ai.open{border-color:#9FD3C7;box-shadow:0 4px 18px #0F766E14}
+.ah{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;font-weight:600;font-size:16.5px}
+.ah .ic{width:34px;height:34px;border-radius:10px;background:var(--mint);display:grid;place-items:center;font-size:17px}
+.ah small{font-weight:500;color:var(--muted);font-size:14px;margin-left:auto;margin-right:8px} .ah::after{content:"›";font-size:22px;color:var(--muted);transition:.25s}
+.ai.open .ah::after{transform:rotate(90deg)}
+.ab{max-height:0;transition:max-height .45s ease;overflow:hidden} .ai.open .ab{max-height:440px} .ab > div{padding:0 18px 18px}
+.hb{display:grid;grid-template-columns:150px 1fr 60px;gap:12px;align-items:center;margin:9px 0;font-size:15px}
+.htrack{position:relative;height:16px;background:#F1F5F4;border-radius:8px} .htrack:before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1.5px solid #9FB5B0}
+.hbar{position:absolute;top:0;height:100%;border-radius:8px;transition:all .7s cubic-bezier(.3,1,.4,1)}
+
+/* ---------- page 2 ---------- */
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:16px}
+.seg a{padding:8px 18px;border-radius:9px;font-weight:600;cursor:pointer;color:var(--muted);transition:.2s} .seg a.on{background:var(--mint);color:var(--ink)}
+.sub2{display:none} .sub2.on{display:block;animation:rise .4s ease both}
+.circuit svg{width:100%;height:290px}
+.circuit .stg{transition:opacity .4s} .circuit.focus .stg{opacity:.18} .circuit.focus .stg.hl{opacity:1}
+.steps{display:grid;grid-template-columns:repeat(5,1fr) auto;gap:10px;margin:14px 0}
+.st{border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer;background:#fff;transition:.25s;position:relative;overflow:hidden}
+.st b{display:block;font-size:16px} .st span{font-size:13.5px;color:var(--muted)} .st .k{position:absolute;right:12px;top:8px;font-size:22px;font-weight:800;color:#E3EFEB}
+.st.on{border-color:var(--teal);background:var(--mint)} .st.on .k{color:#BFE3DA}
+.st .prog{position:absolute;left:0;bottom:0;height:3px;background:var(--teal);width:0}
+.st.on.playing .prog{animation:prog 3.2s linear forwards} @keyframes prog{to{width:100%}}
+.play{border:0;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;padding:0 20px;cursor:pointer}
+.detail{display:grid;grid-template-columns:1fr 1.25fr;gap:24px;align-items:center;min-height:250px}
+.detail h4{font-size:22px;margin:0 0 8px} .detail p{font-size:16px;line-height:1.55;color:#2E5550;margin:0 0 10px}
+.eq{font-size:16px;background:var(--mint);border-radius:10px;padding:10px 14px;font-variant-numeric:tabular-nums}
+.fade{animation:rise .45s ease both}
+.two{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}
+.draw path.curve{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.2s ease forwards} @keyframes draw{to{stroke-dashoffset:0}}
+.facts2{display:grid;grid-template-columns:1fr 1fr;gap:10px} .facts2 div{background:var(--mint);border-radius:12px;padding:12px 14px}
+.facts2 b{display:block;font-size:24px} .facts2 span{font-size:14px;color:var(--muted)}
+.how3{display:grid;gap:10px;margin-top:14px} .how3 div{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;font-size:15px;line-height:1.45}
+.how3 i{font-style:normal;width:34px;height:34px;border-radius:10px;background:var(--mint);display:grid;place-items:center}
+.stagebars{display:flex;align-items:flex-end;gap:26px;height:230px;padding:10px 10px 0;border-bottom:1.5px solid var(--line)}
+.sb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.sb .bar{width:70%;border-radius:10px 10px 0 0;background:#A9D5CB;transition:height 1s cubic-bezier(.3,1,.4,1)} .sb.last .bar{background:var(--teal)}
+.sb b{font-size:20px;margin-bottom:6px} .sbl{display:flex;gap:26px;padding:8px 10px 0} .sbl div{flex:1;text-align:center;font-size:14.5px;font-weight:600} .sbl small{display:block;font-weight:400;color:var(--muted)}
+
+/* ---------- page 3 ---------- */
+.tiles{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:12px;margin-bottom:16px}
+.tile{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;transition:.25s;position:relative}
+.tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px #0F766E14} .tile.on{border-color:var(--teal);background:var(--mint)}
+.tile .v{font-size:32px;font-weight:800;letter-spacing:-.02em} .tile .l{font-size:15px;font-weight:600} .tile .s{font-size:13.5px;color:var(--muted)}
+.tile .badge{position:absolute;top:12px;right:12px;font-size:12px;font-weight:700;color:#fff;background:var(--teal);border-radius:999px;padding:2px 8px}
+.g3{display:grid;grid-template-columns:1.2fr 1fr;gap:16px} .g3b{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px}
+.mrow{display:grid;grid-template-columns:170px 1fr 70px;gap:12px;align-items:center;margin:12px 0;font-size:16px}
+.mrow.final{font-weight:700} .mtrack{position:relative;height:22px;background:#F1F5F4;border-radius:11px}
+.mbar{position:absolute;left:0;top:0;bottom:0;border-radius:11px;background:#B9D3CD;transition:width .8s cubic-bezier(.3,1,.4,1)} .mrow.final .mbar{background:var(--teal)}
+.mwh{position:absolute;top:50%;height:2px;background:#17433F88;transition:all .8s cubic-bezier(.3,1,.4,1)}
+.axis{display:flex;justify-content:space-between;margin-left:182px;margin-right:82px;font-size:12.5px;color:var(--muted)}
+.erow{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin:14px 0;font-size:15.5px} .erow.final{font-weight:700}
+.etrack{position:relative;height:24px;border-bottom:1px dashed var(--line)}
+.edot{position:absolute;top:4px;width:16px;height:16px;border-radius:50%;margin-left:-8px;transition:left .8s cubic-bezier(.3,1,.4,1);border:2px solid #fff;box-shadow:0 0 0 1px #0002}
+.ewr{position:absolute;top:11px;height:2px;background:#C9DED9;transition:all .8s}
+.wl{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;margin:14px 0;font-size:15.5px}
+.wbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#F1F5F4} .wbar i{display:block;height:100%;transition:width .8s}
+.radar svg,.fold svg{width:100%;height:270px}
+
+.explorer{position:relative;overflow:hidden}
+.xhead{display:flex;align-items:center;gap:16px;margin-bottom:10px} .hint2{margin-left:auto;font-size:13.5px;color:var(--muted);background:var(--mint);padding:5px 12px;border-radius:999px;animation:nudge 2.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(-2px)}}
+.sl2{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:14px;align-items:end;padding:10px 14px;background:var(--bg);border-radius:14px;margin-bottom:8px}
+.s2{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:14px} .s2 span{grid-column:1/3} .s2 b{color:var(--teal)} .s2 output{font-weight:700;font-size:13.5px}
+.s2 input{accent-color:#0F766E;width:100%} .reset{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer;color:var(--ink)}
+.cmpkey{grid-column:1/-1;display:flex;gap:28px;font-size:15px;font-weight:600} .cmpkey i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px} .cmpkey small{font-weight:400;color:var(--muted);margin-left:8px}
+.circuit svg{width:100%;height:270px} .circuit .stg{cursor:pointer;transition:opacity .35s} .circuit .hit{fill:transparent;stroke:transparent;stroke-width:2;transition:.25s}
+.circuit .stg:hover .hit,.circuit .stg.hl .hit{fill:#14B8A60F;stroke:#14B8A6}
+.circuit.focus .stg{opacity:.35} .circuit.focus .stg.hl{opacity:1} .circuit svg.small{height:200px}
+.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:6px}
+.stc{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;transition:.25s;background:#fff}
+.stc:hover,.stc.hov{border-color:#7CC4B4;transform:translateY(-3px);box-shadow:0 8px 20px #0F766E14} .stc.on{border-color:var(--teal);background:var(--mint)}
+.sth{display:flex;gap:8px;align-items:center;font-size:15px} .sth span{width:22px;height:22px;border-radius:50%;background:var(--teal);color:#fff;font-size:12px;display:grid;place-items:center}
+.stm svg{width:100%;height:96px;margin:4px 0} .stc small{font-size:13px;color:var(--muted)}
+.grow{animation:rise .6s cubic-bezier(.2,.9,.3,1) both} .spin2{animation:spin .8s cubic-bezier(.2,.9,.3,1) both} @keyframes spin{from{transform:rotate(-90deg);opacity:0}}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:470px;background:#fff;border-left:1px solid var(--line);box-shadow:-18px 0 40px #0F766E1A;padding:22px 24px;transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.9,.3,1);overflow:auto;z-index:3}
+.drawer.open{transform:none} .drawer h4{font-size:21px;margin:4px 0 8px} .drawer p{font-size:15.5px;line-height:1.55;color:#2E5550} .dk{font-size:12.5px;font-weight:700;color:var(--teal);letter-spacing:.05em;text-transform:uppercase}
+.x{position:absolute;top:14px;right:14px;border:0;background:var(--mint);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:14px}
+.dch{margin:14px 0 6px} .dch svg{width:100%} .dnav{display:flex;justify-content:space-between;margin-top:14px} .dnav button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;color:var(--ink)} .dnav button:disabled{visibility:hidden}
+.story{margin-top:18px} .sgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:28px}
+.spin{position:sticky;top:80px;align-self:start} .sprog{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap} .sprog span{font-size:13px;padding:4px 10px;border-radius:999px;background:#F1F5F4;color:var(--muted);transition:.3s} .sprog span.on{background:var(--teal);color:#fff}
+.sblock{min-height:62vh;padding:20px 0;opacity:.35;transition:opacity .4s,transform .4s;transform:translateY(12px)} .sblock.on{opacity:1;transform:none}
+.sblock h4{font-size:21px;margin:4px 0 8px} .sblock p{font-size:15.5px;line-height:1.6;color:#2E5550}
+#circ2 .hit{fill:transparent;stroke:transparent} #circ2 .stg.hl .hit{fill:#14B8A60F;stroke:#14B8A6;stroke-width:2} #circ2 .stg{transition:opacity .4s;opacity:.25} #circ2 .stg.hl{opacity:1} #circ2 svg{width:100%;height:230px}
+
+.panel{display:grid;grid-template-columns:1fr 1.15fr;gap:32px;align-items:center;margin-top:14px;padding:22px 26px;background:var(--bg);border-radius:16px;min-height:270px}
+.panel h4{font-size:22px;margin:4px 0 8px} .panel p{font-size:15.5px;line-height:1.6;color:#2E5550;margin:0 0 12px} .panel .eq{background:#fff}
+.pchart svg{width:100%;max-height:250px} .dots{display:flex;gap:7px} .dots i{width:9px;height:9px;border-radius:50%;background:#C9DED9;cursor:pointer;transition:.25s} .dots i.on{background:var(--teal);width:24px;border-radius:5px}
+.dnav{align-items:center}
+
+.fx{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 6px;margin-top:4px}
+.tk{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 11px;text-align:center;min-width:54px;animation:rise .4s ease both}
+.tk b{display:block;font-size:18px;font-weight:700} .tk small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.tk.res{background:var(--teal);border-color:var(--teal);color:#fff} .tk.res small{color:#D5F0EA}
+.op{font-size:20px;color:var(--muted);padding-top:7px} .fxn{font-size:13px;color:var(--muted);margin-top:8px}
+.rule{display:flex;align-items:center;gap:6px;margin:0 0 14px;flex-wrap:wrap} .rs{background:var(--mint);border-radius:10px;padding:7px 12px;font-size:13.5px;font-weight:600;text-align:center;line-height:1.2}
+.rs small{font-weight:400;color:var(--muted)} .rs.ok{background:var(--teal);color:#fff} .ra{color:var(--muted)}
+.tr{display:grid;grid-template-columns:120px 1fr 150px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #EEF3F2;animation:rise .45s ease both}
+.tr b{font-size:15px;display:block} .tr small{font-size:12.5px;color:var(--muted)}
+.tt{position:relative;height:18px} .tn{position:absolute;top:-4px;bottom:-4px;background:#DCEFEA;border-radius:4px} .t0{position:absolute;top:-6px;bottom:-6px;border-left:1.5px solid #17433F}
+.tb{position:absolute;top:1px;height:16px;border-radius:5px;background:#B9C6C3;width:var(--w);animation:tbw .8s cubic-bezier(.2,.9,.3,1) both} .tb.k{background:var(--teal)}
+@keyframes tbw{from{width:0}}
+.pill{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:#F1F5F4;color:var(--muted);text-align:center} .pill.k{background:var(--teal);color:#fff}
+.tax{position:relative;height:18px;margin:4px 162px 0 132px;font-size:12px;color:var(--muted)} .tax span{position:absolute;transform:translateX(-50%);white-space:nowrap} .tax{margin-bottom:6px}
+
+/* ---------- standardised layout ---------- */
+.title{flex-wrap:wrap;font-size:17px;row-gap:2px;align-items:center}
+.title small{flex-basis:100%;order:3;margin:0;font-size:13.5px}
+.screen:not(#p1) .title .n{display:none}
+.title small .seg{margin-top:6px !important}
+.erow{grid-template-columns:165px 1fr} .erow span,.wl span,.mrow span{white-space:nowrap}
+.g3 .card,.g3b .card,.two .card{min-width:0} .p1 > div{min-width:0}
+.result{grid-template-columns:minmax(0,300px) minmax(0,1fr)}
+@media (max-width:1250px){
+ .p1{grid-template-columns:360px minmax(0,1fr)}
+ .result{grid-template-columns:170px minmax(0,1fr);gap:18px;padding:18px}
+ .verdict{font-size:42px} .facts{grid-template-columns:1fr;gap:6px;margin-top:10px}
+ .facts div{display:flex;gap:10px;align-items:baseline;padding:6px 10px} .facts b{font-size:20px;min-width:62px} .facts span{font-size:13px}
+ .ah small{display:none} .hb{grid-template-columns:130px 1fr 52px;font-size:14px}
+ .tiles .v{font-size:27px} .wl{grid-template-columns:150px 1fr 46px}
+ .panel{grid-template-columns:1fr 1fr;gap:20px;padding:18px}
+ .sl2{grid-template-columns:repeat(2,1fr) auto} .reset{grid-row:1/3;grid-column:3}
+}
+
+.msg{font-size:14px;border-radius:10px;margin-top:8px} .msg.err,.msg.warn{padding:9px 12px} .msg.err{background:#FDECEC;color:#9B1C1C} .msg.warn{background:#FFF4E5;color:#8A4B08}
+#records select{width:100%;height:42px;margin:0 0 8px}
+
+@media (max-width:900px){
+ .p1,.g3,.g3b,.two,.panel,.result{grid-template-columns:minmax(0,1fr)} .result .gauge{max-width:300px;margin:0 auto}
+ .tiles{grid-template-columns:repeat(2,1fr)} .tiles .tile:first-child{grid-column:1/-1}
+ .sl2{grid-template-columns:1fr} .reset{grid-row:auto;grid-column:auto} .xhead{flex-wrap:wrap}
+ .mrow{grid-template-columns:130px 1fr 60px} .axis{margin-left:142px;margin-right:72px} .erow{grid-template-columns:140px 1fr}
+ .tr{grid-template-columns:100px 1fr} .tr .pill{grid-column:1/-1;justify-self:start} .tax{margin:4px 0 0 112px}
+}
+</style></head><body>
+<main>
+
+<!-- ================= PAGE 1 ================= -->
+<section class="screen" id="p1"><div class="p1">
+ <div class="card"><div class="title"><span class="n">1</span>Enter four measurements</div>
+  <div class="skull">__SKULL__</div><div id="records"></div><div id="inputs"></div><div class="msg" id="msg"></div>
+  <div class="row"><select id="eth"><option value="">Ethnicity (optional)</option></select>
+  <button class="btn" id="go">Estimate sex</button></div></div>
+ <div>
+  <div class="card result" id="result"><div class="gauge"><svg viewBox="0 0 300 170"><path d="M20 150A130 130 0 0 1 280 150" fill="none" stroke="#ffffff33" stroke-width="22" stroke-linecap="round"/>
+   <path d="M20 150A130 130 0 0 1 150 20" fill="none" stroke="#F6C89F" stroke-width="22" stroke-linecap="round" opacity=".9"/><path d="M150 20A130 130 0 0 1 280 150" fill="none" stroke="#7FE0CC" stroke-width="22" stroke-linecap="round" opacity=".9"/>
+   <g class="needle" id="needle"><line x1="150" y1="150" x2="150" y2="40" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g><circle cx="150" cy="150" r="11" fill="#fff"/>
+   <text x="22" y="168" fill="#fff" font-size="15">Female</text><text x="278" y="168" fill="#fff" font-size="15" text-anchor="end">Male</text></svg></div>
+   <div><div class="vsub">Estimated sex</div><div class="verdict" id="verdict"></div><div class="vsub" id="vout"></div>
+    <div class="facts"><div><b id="f1"></b><span id="f1t"></span></div><div><b id="f2"></b><span>of the 15 most similar skulls are male</span></div><div><b id="f3"></b><span id="f3t"></span></div></div></div></div>
+  <div class="title" style="margin-top:22px"><span class="n">2</span>Why this result? <small>click to explore</small></div>
+  <div class="acc" id="acc">
+   <div class="ai open"><div class="ah"><span class="ic">⇆</span>Which measurement pushed the result<small>effect of each value</small></div><div class="ab"><div id="why1"></div></div></div>
+   <div class="ai"><div class="ah"><span class="ic">⁘</span>Where this skull sits among 1,042<small>similar skulls</small></div><div class="ab"><div id="why2"></div></div></div>
+   <div class="ai"><div class="ah"><span class="ic">∿</span>What if one measurement changed<small>where the answer flips</small></div><div class="ab"><div id="why3"></div></div></div>
+   <div class="ai"><div class="ah"><span class="ic">✓</span>How reliable is an output of this size<small>from the test results</small></div><div class="ab"><div id="why4"></div></div></div>
+  </div>
+ </div></div></section>
+
+<!-- ================= PAGE 2 ================= -->
+<section class="screen" id="p2">
+ <div class="seg"><a data-sub="how" class="on">How it works</a><a data-sub="train">How it was trained</a><a data-sub="tune">How it was tuned</a></div>
+ <div class="sub2 on" id="how"><div class="card explorer">
+   <div class="xhead"><div class="title" style="margin:0"><span class="n">⚛</span>Inside the QCNN</div>
+    <div class="seg" style="margin:0 0 0 auto" id="mode"><a class="on" data-mode="one">One skull</a><a data-mode="cmp">Female vs male averages</a></div></div>
+   <div id="sl2" class="sl2"></div>
+   <div class="circuit focus" id="circ"></div>
+   <div class="panel" id="dbody"></div>
+ </div></div>
+ <div class="sub2" id="train"><div class="two">
+  <div class="card draw"><div class="title"><span class="n">↘</span>Learning curves <small>validation loss per epoch, 5 folds</small></div><div id="loss"></div>
+   <div class="legend"><span><i style="background:var(--teal)"></i>one line per fold</span><span><i style="background:var(--fem)"></i>best epoch (weights kept)</span></div></div>
+  <div class="card"><div class="title"><span class="n">⚙</span>Training set-up</div><div class="facts2" id="tfacts"></div>
+   <div class="how3"><div><i>①</i><span>The model sees the training skulls in small batches and adjusts its <b>24 angles</b> to lower the loss (Adam optimiser).</span></div>
+   <div><i>②</i><span>After each pass it checks a held-out set of skulls. When that loss stops improving for <b>__PAT__ epochs</b>, training stops.</span></div>
+   <div><i>③</i><span>The weights from the <b>best epoch</b> are kept, so the model is not over-fitted to the training skulls.</span></div></div></div></div></div>
+ <div class="sub2" id="tune"><div class="two">
+  <div class="card"><div class="title"><span class="n">↗</span>From first QCNN to final QCNN <small><span class="seg" style="margin:0;padding:2px" id="stm"><a class="on" data-m="Macro F1">Macro F1</a><a data-m="Accuracy">Accuracy</a></span></small></div>
+   <div class="stagebars" id="stagebars"></div><div class="sbl" id="stagelabels"></div></div>
+  <div class="card"><div class="title"><span class="n">⚖</span>What each experiment changed <small>best gain in macro F1</small></div>
+   <div class="rule"><span class="rs">Try a setting</span><span class="ra">→</span><span class="rs">Gain &gt; noise<br><small>0.48 pts</small></span><span class="ra">→</span><span class="rs">Wins ≥ 2 of 3 runs</span><span class="ra">→</span><span class="rs ok">Keep ✓</span></div><div id="tunechart"></div></div></div></div>
+</section>
+
+<!-- ================= PAGE 3 ================= -->
+<section class="screen" id="p3">
+ <div class="tiles" id="tiles"></div>
+ <div class="g3">
+  <div class="card"><div class="title"><span class="n">≡</span><span id="t1"></span><small>mean of 15 test folds</small></div><div id="rank"></div><div class="axis" id="rankaxis"></div></div>
+  <div class="card"><div class="title"><span class="n">◍</span><span id="t2"></span><small>same model, three groups</small></div><div id="ethn"></div>
+   <div class="legend"><span><i class="lg sh0"></i>Chinese</span><span><i class="lg sh1"></i>Indian</span><span><i class="lg sh2"></i>Malay</span><span>colour = model</span></div></div>
+ </div>
+ <div class="g3b">
+  <div class="card radar"><div class="title"><span class="n">✳</span>All metrics at once</div><div id="radar"></div>
+   <div class="legend" id="radarlegend"></div></div>
+  <div class="card fold"><div class="title"><span class="n">⁚</span><span id="t3"></span></div><div id="folds"></div></div>
+  <div class="card"><div class="title"><span class="n">⚔</span><span id="t4"></span></div><div id="wins"></div>
+   <div class="legend"><span><i style="background:var(--teal)"></i>QCNN better</span><span><i style="background:#DDE7E5"></i>tie</span><span><i style="background:#9AA5B1"></i>other model better (its colour)</span></div></div>
+ </div>
+</section>
+</main>
+
+<script>
+const D = __DATA__, W = D.weights, L = 'ABCD';
+/* ---------- QCNN simulator (checked against PennyLane: same output) ---------- */
+function gate(s,U,w){const b=3-w;for(let i=0;i<16;i++)if(!(i>>b&1)){const j=i|1<<b,ar=s[2*i],ai=s[2*i+1],br=s[2*j],bi=s[2*j+1];
+ s[2*i]=U[0]*ar-U[1]*ai+U[2]*br-U[3]*bi;s[2*i+1]=U[0]*ai+U[1]*ar+U[2]*bi+U[3]*br;s[2*j]=U[4]*ar-U[5]*ai+U[6]*br-U[7]*bi;s[2*j+1]=U[4]*ai+U[5]*ar+U[6]*bi+U[7]*br;}}
+function cgate(s,U,c,t){const bc=3-c,bt=3-t;for(let i=0;i<16;i++)if((i>>bc&1)&&!(i>>bt&1)){const j=i|1<<bt,ar=s[2*i],ai=s[2*i+1],br=s[2*j],bi=s[2*j+1];
+ s[2*i]=U[0]*ar-U[1]*ai+U[2]*br-U[3]*bi;s[2*i+1]=U[0]*ai+U[1]*ar+U[2]*bi+U[3]*br;s[2*j]=U[4]*ar-U[5]*ai+U[6]*br-U[7]*bi;s[2*j+1]=U[4]*ai+U[5]*ar+U[6]*bi+U[7]*br;}}
+const RY=a=>{const c=Math.cos(a/2),s=Math.sin(a/2);return[c,0,-s,0,s,0,c,0]};
+const ROT=(p,t,o)=>{const c=Math.cos(t/2),s=Math.sin(t/2);return[c*Math.cos(-(p+o)/2),c*Math.sin(-(p+o)/2),-s*Math.cos((p-o)/2),-s*Math.sin((p-o)/2),s*Math.cos(-(p-o)/2),s*Math.sin(-(p-o)/2),c*Math.cos((p+o)/2),c*Math.sin((p+o)/2)]};
+const XG=[0,0,1,0,1,0,0,0],ROTS=[0,1].map(l=>[ROT(W[6*l],W[6*l+1],W[6*l+2]),ROT(W[6*l+3],W[6*l+4],W[6*l+5])]),POOL=RY(W[12]);
+const Zr=(s,w)=>{const b=3-w;let z=0;for(let i=0;i<16;i++)z+=(s[2*i]**2+s[2*i+1]**2)*(i>>b&1?-1:1);return z};
+const zs=s=>[0,1,2,3].map(w=>Zr(s,w));
+const zscore=mm=>mm.map((x,k)=>(x-D.mean[k])/D.scale[k]);
+function qcnnZ(z,trace){const s=new Float64Array(32);s[0]=1;const t={z};t.ang=z.map((v,k)=>v*W[13+k]+W[17+k]);
+ t.ang.forEach((a,k)=>gate(s,RY(a),k));t.enc=zs(s);
+ for(let l=0;l<2;l++){for(const[a,b]of[[0,1],[2,3],[1,2]]){gate(s,ROTS[l][0],a);gate(s,ROTS[l][1],b);cgate(s,XG,a,b)}t['c'+l]=zs(s)}
+ cgate(s,POOL,0,1);cgate(s,POOL,2,3);t.pool=zs(s);t.score=W[21]*t.pool[1]+W[22]*t.pool[3]+W[23];t.p=1/(1+Math.exp(-t.score));return trace?t:t.p}
+const qcnn=mm=>qcnnZ(zscore(mm));
+
+/* ---------- navigation ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==id));
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.go==id)); if(id=='p2')drawCircuit(); if(id=='p3')renderCompare();}
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>location.hash=a.dataset.go);
+
+/* ---------- page 1 ---------- */
+let v=D.start.slice();try{const s=JSON.parse(localStorage.getItem('cranio_values'));if(Array.isArray(s)&&s.length==4&&s.every(x=>x>0))v=s}catch(e){}
+const box=document.getElementById('inputs');
+D.names.forEach((nm,k)=>{box.insertAdjacentHTML('beforeend',`<label class="inp" data-m="${L[k]}"><b>${L[k]}</b><div class="nm">${nm}<small>usual ${D.range[k][0].toFixed(0)}–${D.range[k][1].toFixed(0)} mm · ${D.codes[k]}</small></div>
+ <div class="fld"><input id="in${k}" type="number" step="0.01" value="${v[k].toFixed(2)}"><span>mm</span></div></label>`);});
+document.querySelectorAll('.inp input').forEach((el,k)=>el.oninput=()=>{v[k]=el.value===''?NaN:+el.value;document.getElementById('vout').dataset.rec='';});
+const mark=(k,on)=>document.querySelectorAll(`[data-m="${k}"]`).forEach(e=>e.classList.toggle('on',on));
+document.querySelectorAll('.inp,.bdg,.dim').forEach(e=>{e.onmouseenter=()=>mark(e.dataset.m,true);e.onmouseleave=()=>mark(e.dataset.m,false);
+ e.addEventListener('focusin',()=>mark(e.dataset.m,true));e.addEventListener('focusout',()=>mark(e.dataset.m,false));});
+document.getElementById('go').onclick=estimate;
+document.querySelectorAll('.ai .ah').forEach(h=>h.onclick=()=>{const ai=h.parentElement,open=!ai.classList.contains('open');
+ document.querySelectorAll('.ai').forEach(x=>x.classList.remove('open'));if(open)ai.classList.add('open');});
+
+function svgPlot(w,h,xd,yd,pad){const[l,t,b,r]=pad||[40,10,30,10];return{x:v=>l+(v-xd[0])/(xd[1]-xd[0])*(w-l-r),y:v=>h-b-(v-yd[0])/(yd[1]-yd[0])*(h-t-b),w,h,l,t,b,r}}
+function estimate(){
+ const msg=document.getElementById('msg');msg.className='msg';msg.textContent='';
+ if(v.some(x=>!(x>0))){msg.className='msg err';msg.textContent='Enter a positive number for all four measurements first.';return}
+ const out=v.map((x,k)=>x<D.range[k][0]||x>D.range[k][1]?L[k]:null).filter(Boolean);
+ if(out.length){msg.className='msg warn';msg.textContent=`Outside the range seen in training: ${out.join(', ')}. The estimate is less reliable.`}
+ try{localStorage.setItem('cranio_values',JSON.stringify(v))}catch(e){} v2=null;
+ v.forEach((x,k)=>document.querySelector(`#in${k}`).closest('.inp').classList.toggle('warn',x<D.range[k][0]||x>D.range[k][1]));
+ const z=zscore(v),p=qcnnZ(z),male=p>=.5;
+ document.getElementById('result').classList.toggle('fem',!male);
+ document.getElementById('needle').style.transform=`rotate(${(p-.5)*180}deg)`;
+ document.getElementById('verdict').textContent=male?'Male':'Female';
+ document.getElementById('vout').textContent=`model output ${p.toFixed(2)} · threshold 0.50`;
+ const bin=Math.min(9,Math.floor(p*10)),[share,n]=D.calib[bin];
+ document.getElementById('f1').textContent=Math.round((male?share:1-share)*100)+'%';
+ document.getElementById('f1t').textContent=`of test skulls scoring ${(bin/10).toFixed(1)}–${((bin+1)/10).toFixed(1)} were really ${male?'male':'female'}`;
+ const near=D.X.map((r,k)=>[zscore(r).reduce((s,x,i)=>s+(x-z[i])**2,0),k]).sort((a,b)=>a[0]-b[0]).slice(0,15);
+ countUp(document.getElementById('f2'),near.filter(x=>D.y[x[1]]).length,x=>Math.round(x)+' / 15');countUp(document.getElementById('f1'),Math.round((male?share:1-share)*100),x=>Math.round(x)+'%');
+ // why 1: influence (replace each value by the training average)
+ const inf=z.map((_,k)=>{const zz=z.slice();zz[k]=0;return p-qcnnZ(zz)});
+ document.getElementById('why1').innerHTML='<p class="sub" style="margin:0 0 6px">How far each measurement moved the output, compared with an average value.</p>'+inf.map((d,k)=>{const w=Math.min(Math.abs(d)/.3,1)*50;
+  return`<div class="hb"><span><b style="color:var(--teal)">${L[k]}</b> ${D.names[k]}</span><div class="htrack"><div class="hbar" style="left:${d>=0?50:50-w}%;width:${w}%;background:${d>=0?'var(--teal2)':'#E9A27A'}"></div></div><b>${Math.abs(d)<.005?'0.00':(d>0?'+':'−')+Math.abs(d).toFixed(2)}</b></div>`}).join('')+
+  '<div class="legend"><span>← towards female</span><span style="margin-left:auto">towards male →</span></div>';
+ // why 2: scatter of the two most separating measurements
+ const ax=3,ay=0,P=svgPlot(560,300,D.range[ax],D.range[ay],[46,10,40,10]);let s='';
+ [0.25,.5,.75].forEach(f=>{const gx=D.range[ax][0]+f*(D.range[ax][1]-D.range[ax][0]),gy=D.range[ay][0]+f*(D.range[ay][1]-D.range[ay][0]);
+  s+=`<line x1="${P.x(gx)}" x2="${P.x(gx)}" y1="10" y2="260" stroke="#EEF3F2"/><text x="${P.x(gx)}" y="278" font-size="13" fill="#4B6B66" text-anchor="middle">${gx.toFixed(0)}</text>
+  <line x1="46" x2="550" y1="${P.y(gy)}" y2="${P.y(gy)}" stroke="#EEF3F2"/><text x="40" y="${P.y(gy)+4}" font-size="13" fill="#4B6B66" text-anchor="end">${gy.toFixed(0)}</text>`});
+ D.X.forEach((r,k)=>s+=`<circle cx="${P.x(r[ax]).toFixed(1)}" cy="${P.y(r[ay]).toFixed(1)}" r="3" fill="${D.y[k]?'#0F766E':'#B45309'}" opacity=".28"/>`);
+ near.forEach(([_,k])=>s+=`<circle cx="${P.x(D.X[k][ax])}" cy="${P.y(D.X[k][ay])}" r="6" fill="none" stroke="${D.y[k]?'#0F766E':'#B45309'}" stroke-width="2"/>`);
+ s+=`<circle cx="${P.x(v[ax])}" cy="${P.y(v[ay])}" r="9" fill="#17433F" stroke="#fff" stroke-width="3"><animate attributeName="r" values="9;13;9" dur="1.6s" repeatCount="indefinite"/></circle>`;
+ s+=`<text x="300" y="298" font-size="13.5" fill="#17433F" text-anchor="middle">D · ${D.names[ax]} (mm)</text><text transform="translate(12 140) rotate(-90)" font-size="13.5" fill="#17433F" text-anchor="middle">A · ${D.names[ay]} (mm)</text>`;
+ document.getElementById('why2').innerHTML=`<svg viewBox="0 0 560 300" style="width:100%;height:300px">${s}</svg><div class="legend"><span><i style="background:#B45309"></i>female</span><span><i style="background:#0F766E"></i>male</span><span><i style="background:#17433F"></i>this skull</span><span>○ 15 most similar</span></div>`;
+ // why 3: what-if curves
+ let w3='';D.names.forEach((nm,k)=>{const[lo,hi]=D.range[k],P=svgPlot(270,140,[lo,hi],[0,1],[30,26,22,8]);let pts=[],cross=null,prev=null;
+  for(let i=0;i<=40;i++){const x=lo+i/40*(hi-lo),mm=v.slice();mm[k]=x;const q=qcnn(mm);pts.push(`${P.x(x).toFixed(1)},${P.y(q).toFixed(1)}`);if(prev!==null&&(prev>=.5)!=(q>=.5)&&cross===null)cross=x;prev=q}
+  w3+=`<g transform="translate(${(k%2)*285} ${Math.floor(k/2)*150})"><rect x="30" y="26" width="232" height="46" fill="#EAF6F2"/><rect x="30" y="72" width="232" height="46" fill="#FBF0E8"/>
+  <text x="30" y="16" font-size="14.5" font-weight="700" fill="#17433F"><tspan fill="#0F766E">${L[k]}</tspan> ${nm}</text><text x="262" y="16" font-size="13" fill="#4B6B66" text-anchor="end">${cross?'flips at '+cross.toFixed(1)+' mm':'never flips'}</text>
+  ${cross?`<line x1="${P.x(cross)}" x2="${P.x(cross)}" y1="26" y2="118" stroke="#17433F" stroke-dasharray="4 3"/>`:''}
+  <polyline points="${pts.join(' ')}" fill="none" stroke="#17433F" stroke-width="2.4"/><circle cx="${P.x(v[k])}" cy="${P.y(qcnn(v))}" r="6" fill="#0F766E" stroke="#fff" stroke-width="2"/>
+  <text x="30" y="134" font-size="12" fill="#4B6B66">${lo.toFixed(0)}</text><text x="262" y="134" font-size="12" fill="#4B6B66" text-anchor="end">${hi.toFixed(0)} mm</text></g>`});
+ document.getElementById('why3').innerHTML=`<svg viewBox="0 0 560 290" style="width:100%;height:300px">${w3}</svg><div class="legend"><span><i style="background:#BFE6DA;border-radius:2px"></i>male side</span><span><i style="background:#F8DCC6;border-radius:2px"></i>female side</span><span>others kept fixed</span></div>`;
+ // why 4: calibration
+ let w4='';const P4=svgPlot(560,250,[0,1],[0,1],[46,12,34,10]);
+ D.calib.forEach(([sh,n],b)=>{const x=P4.x(b/10)+5,wd=P4.x(.1)-P4.x(0)-10,hl=b==bin;
+  w4+=`<rect x="${x}" y="${P4.y(sh)}" width="${wd}" height="${P4.y(0)-P4.y(sh)}" rx="4" fill="${hl?'#17433F':(b>=5?'#7CC4B4':'#F0B98F')}"/><text x="${x+wd/2}" y="${P4.y(sh)-5}" font-size="12" text-anchor="middle" fill="#17433F">${Math.round(sh*100)}%</text>`});
+ [0,.5,1].forEach(t=>w4+=`<text x="${P4.x(t)}" y="232" font-size="13" text-anchor="middle" fill="#4B6B66">${t}</text>`);
+ w4+=`<line x1="${P4.x(0)}" y1="${P4.y(0)}" x2="${P4.x(1)}" y2="${P4.y(1)}" stroke="#9FB5B0" stroke-dasharray="5 4"/><text x="300" y="254" font-size="13.5" text-anchor="middle" fill="#17433F">model output on test skulls → share that were really male</text>`;
+ document.getElementById('why4').innerHTML=`<svg viewBox="0 0 560 260" style="width:100%;height:270px">${w4}</svg><p class="sub" style="margin:6px 0 0">Dark bar = outputs like this one (${(bin/10).toFixed(1)}–${((bin+1)/10).toFixed(1)}, ${n} test skulls). Dashed line = a perfectly calibrated model.</p>`;
+ const g=document.getElementById('eth').value,fq=D.models.find(m=>m.final);
+ document.getElementById('f3').textContent=((g?fq.eth[g]:fq.mean)['Macro F1']*100).toFixed(1)+'%';
+ document.getElementById('f3t').textContent=g?`QCNN macro F1 on ${g} test skulls`:'QCNN macro F1 on unseen test skulls';
+ const rec=document.getElementById('vout').dataset.rec;if(rec)document.getElementById('vout').textContent+=` · recorded sex: ${rec}`;
+ window.lastP=p;
+}
+
+/* ---------- page 2: explorer (live sliders + clickable circuit + stage charts + drawer + compare) and scroll story ---------- */
+const STAGES=[['data','Standardise','4 values → z-scores'],['enc','Encode','each value turns a qubit'],['conv','Convolve ×2','qubits share information'],['pool','Pool','4 qubits → 2'],['read','Read out','qubits → probability']];
+let mode='one',sel=null,v2=null;
+const FC='#D97706',MCc='#0F766E';
+function traces(){if(mode=='cmp')return[{t:qcnnZ(zscore(D.female),true),c:FC,l:'average female'},{t:qcnnZ(zscore(D.male),true),c:MCc,l:'average male'}];return[{t:qcnnZ(zscore(v2),true),c:'#17433F',l:'this skull'}]}
+function circuitSVG(t,cls){const Y=q=>40+q*62,c=[];
+ c.push(`<g class="stg" data-s="data"><rect class="hit" x="0" y="10" width="128" height="240" rx="10"/>${[0,1,2,3].map(q=>`<rect x="4" y="${Y(q)-16}" width="118" height="32" rx="8" fill="#fff" stroke="#C9DED9"/><text x="14" y="${Y(q)+5}" font-size="14" font-weight="700" fill="#0F766E">${L[q]}</text><text x="32" y="${Y(q)+5}" font-size="13" fill="#17433F">${t?'z = '+t.z[q].toFixed(2):D.names[q].split(' ')[0]+' '+D.names[q].split(' ')[1][0]}</text>`).join('')}</g>`);
+ c.push([0,1,2,3].map(q=>`<line x1="122" x2="${q==1||q==3?1010:870}" y1="${Y(q)}" y2="${Y(q)}" stroke="#9FB5B0" stroke-width="1.5"/><text x="134" y="${Y(q)-8}" font-size="12" fill="#4B6B66">q${q}</text>`).join(''));
+ c.push(`<g class="stg" data-s="enc"><rect class="hit" x="150" y="10" width="92" height="240" rx="10"/>${[0,1,2,3].map(q=>`<rect x="160" y="${Y(q)-15}" width="72" height="30" rx="7" fill="#A9D5CB"/><text x="196" y="${Y(q)+5}" font-size="12.5" font-weight="700" fill="#17433F" text-anchor="middle">${t?'RY('+t.ang[q].toFixed(2)+')':'RY(θ)'}</text>`).join('')}</g>`);
+ let conv='';[0,1].forEach(l=>{const x0=270+l*250;conv+=`<rect x="${x0-8}" y="12" width="232" height="232" rx="12" fill="none" stroke="#478B78" stroke-dasharray="5 4"/><text x="${x0+108}" y="262" font-size="13" fill="#478B78" text-anchor="middle">convolution ${l+1}</text>`;
+  [[0,1],[2,3],[1,2]].forEach(([a,b],i)=>{const x=x0+i*72;conv+=`<rect x="${x}" y="${Y(a)-12}" width="30" height="24" rx="5" fill="#DCEFEA"/><rect x="${x}" y="${Y(b)-12}" width="30" height="24" rx="5" fill="#DCEFEA"/>
+   <text x="${x+15}" y="${Y(a)+4}" font-size="11" text-anchor="middle" fill="#17433F">R</text><text x="${x+15}" y="${Y(b)+4}" font-size="11" text-anchor="middle" fill="#17433F">R</text>
+   <circle cx="${x+48}" cy="${Y(a)}" r="4.5" fill="#17433F"/><line x1="${x+48}" x2="${x+48}" y1="${Y(a)}" y2="${Y(b)+10}" stroke="#17433F" stroke-width="1.5"/><circle cx="${x+48}" cy="${Y(b)}" r="10" fill="#fff" stroke="#17433F" stroke-width="1.5"/><path d="M${x+38} ${Y(b)}h20M${x+48} ${Y(b)-10}v20" stroke="#17433F" stroke-width="1.5"/>`});});
+ c.push(`<g class="stg" data-s="conv"><rect class="hit" x="255" y="6" width="510" height="266" rx="12"/>${conv}</g>`);
+ c.push(`<g class="stg" data-s="pool"><rect class="hit" x="772" y="6" width="125" height="266" rx="12"/><rect x="778" y="12" width="84" height="232" rx="12" fill="none" stroke="#B45309" stroke-dasharray="5 4"/><text x="820" y="262" font-size="13" fill="#B45309" text-anchor="middle">pooling</text>
+  ${[[0,1],[2,3]].map(([a,b])=>`<circle cx="820" cy="${Y(a)}" r="4.5" fill="#17433F"/><line x1="820" x2="820" y1="${Y(a)}" y2="${Y(b)-12}" stroke="#17433F" stroke-width="1.5"/><rect x="800" y="${Y(b)-12}" width="40" height="24" rx="5" fill="#F7E3D4"/><text x="820" y="${Y(b)+4}" font-size="11.5" text-anchor="middle" fill="#17433F">CRY</text><text x="872" y="${Y(a)+4}" font-size="12" fill="#9AACA8">dropped</text>`).join('')}</g>`);
+ const p=t?t.p:null;
+ c.push(`<g class="stg" data-s="read"><rect class="hit" x="895" y="10" width="205" height="240" rx="12"/>${[1,3].map(q=>`<rect x="900" y="${Y(q)-16}" width="36" height="32" rx="6" fill="#fff" stroke="#17433F"/><path d="M906 ${Y(q)+8}a12 12 0 0 1 24 0" fill="none" stroke="#17433F"/><line x1="918" y1="${Y(q)+8}" x2="928" y2="${Y(q)-8}" stroke="#17433F"/>`).join('')}
+  <path d="M936 ${Y(1)} C980 ${Y(1)} 980 ${Y(2)} 1010 ${Y(2)} M936 ${Y(3)} C980 ${Y(3)} 980 ${Y(2)} 1010 ${Y(2)}" fill="none" stroke="#9FB5B0" stroke-width="2"/>
+  <rect x="1010" y="${Y(2)-34}" width="84" height="68" rx="14" fill="${p===null?'#17433F':p>=.5?'#0F766E':'#B45309'}"/><text x="1052" y="${Y(2)-4}" font-size="${p===null?17:24}" font-weight="800" fill="#fff" text-anchor="middle">${p===null?'p(male)':p.toFixed(2)}</text><text x="1052" y="${Y(2)+18}" font-size="14" fill="#fff" text-anchor="middle">${p===null?'≥ .5 → male':p>=.5?'male':'female'}</text></g>`);
+ const LB=[['data',63],['enc',196],['conv',510],['pool',820],['read',1052]].map(([id,x],i)=>`<g class="stg lbl" data-s="${id}"><circle cx="${x-50}" cy="-18" r="11" fill="#0F766E"/><text x="${x-50}" y="-14" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">${i+1}</text><text x="${x-34}" y="-13" font-size="14.5" font-weight="700" fill="#17433F">${STAGES[i][1]}</text></g>`).join('');
+ return`<svg viewBox="0 -38 1100 313" class="${cls||''}">${LB}${c.join('')}</svg>`}
+/* mini charts, one per stage; each takes several traces so female and male can be drawn together */
+function miniData(T,big){const h=big?200:118,mx=2.5,cx=big?230:110,sc=big?170:80;let s='';
+ T.forEach((tr,j)=>tr.t.z.forEach((z,k)=>{const bh=big?14:9,y=(big?18:10)+k*(big?44:26)+j*(bh+2),w=Math.min(Math.abs(z)/mx,1)*sc;
+  s+=`<rect x="${z>=0?cx:cx-w}" y="${y}" width="${w}" height="${bh}" rx="3" fill="${tr.c}" opacity=".85" class="grow"/>`;
+  if(big)s+=`<text x="${z>=0?cx+w+6:cx-w-6}" y="${y+11}" font-size="13" text-anchor="${z>=0?'start':'end'}" fill="#17433F">${z.toFixed(2)}</text>`}));
+ [0,1,2,3].forEach(k=>s+=`<text x="${big?8:4}" y="${(big?18:10)+k*(big?44:26)+(big?13:9)}" font-size="${big?14:12}" font-weight="700" fill="#0F766E">${L[k]}</text>`);
+ return`<svg viewBox="0 0 ${big?460:220} ${h}"><line x1="${cx}" x2="${cx}" y1="4" y2="${h-6}" stroke="#9FB5B0"/>${s}</svg>`}
+function miniEnc(T,big){const r=big?40:20,gap=big?110:54;let s='';
+ [0,1,2,3].forEach(k=>{const cx=(big?60:28)+k*gap,cy=r+8;s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#F7FAF9" stroke="#C9DED9" stroke-width="2"/><text x="${cx}" y="${cy+r+(big?22:16)}" font-size="${big?14:12}" font-weight="700" fill="#0F766E" text-anchor="middle">${L[k]}</text>`;
+  T.forEach(tr=>{const a=tr.t.ang[k];s+=`<line x1="${cx}" y1="${cy}" x2="${cx+(r-3)*Math.sin(a)}" y2="${cy-(r-3)*Math.cos(a)}" stroke="${tr.c}" stroke-width="${big?4:3}" stroke-linecap="round" class="spin2" style="transform-origin:${cx}px ${cy}px"/>`});
+  s+=`<circle cx="${cx}" cy="${cy}" r="3" fill="#17433F"/>`;if(big)s+=`<text x="${cx}" y="${cy+r+40}" font-size="13" fill="#4B6B66" text-anchor="middle">${T.map(tr=>(tr.t.ang[k]*180/Math.PI).toFixed(0)+'°').join(' / ')}</text>`});
+ return`<svg viewBox="0 0 ${big?460:220} ${big?150:72}">${s}</svg>`}
+function miniZ(T,big,keys,qs){const n=qs.length,w=big?440:210,h=big?190:110,mid=h/2,colW=w/n;let s=`<line x1="0" x2="${w}" y1="${mid}" y2="${mid}" stroke="#9FB5B0"/>`;
+ qs.forEach((q,i)=>{const x0=i*colW+colW*.18,bw=(colW*.64)/T.length;T.forEach((tr,j)=>{const z=tr.t[keys][q],bh=Math.abs(z)*(mid-14);
+   s+=`<rect x="${x0+j*bw}" y="${z>=0?mid-bh:mid}" width="${bw-2}" height="${bh}" rx="3" fill="${tr.c}" opacity=".85" class="grow"/>`;if(big)s+=`<text x="${x0+j*bw+bw/2}" y="${z>=0?mid-bh-5:mid+bh+14}" font-size="12" text-anchor="middle" fill="#17433F">${z.toFixed(2)}</text>`});
+  s+=`<text x="${i*colW+colW/2}" y="${h-2}" font-size="${big?14:12}" text-anchor="middle" fill="#17433F">q${q}</text>`});
+ return`<svg viewBox="0 0 ${w} ${h+4}">${s}</svg>`}
+function miniRead(T,big){const P=svgPlot(big?460:220,big?210:118,[-4,4],[0,1],big?[36,10,28,10]:[6,6,6,6]);let pts=[];for(let x=-4;x<=4;x+=.1)pts.push(`${P.x(x)},${P.y(1/(1+Math.exp(-x)))}`);
+ let s=`<rect x="${P.x(0)}" y="${P.t}" width="${P.x(4)-P.x(0)}" height="${P.y(0)-P.t}" fill="#EAF6F2"/><rect x="${P.x(-4)}" y="${P.t}" width="${P.x(0)-P.x(-4)}" height="${P.y(0)-P.t}" fill="#FBF0E8"/><polyline points="${pts.join(' ')}" fill="none" stroke="#17433F" stroke-width="2.5"/>`;
+ T.forEach(tr=>s+=`<circle cx="${P.x(Math.max(-4,Math.min(4,tr.t.score)))}" cy="${P.y(tr.t.p)}" r="${big?9:6}" fill="${tr.c}" stroke="#fff" stroke-width="2.5"/>`+(big?`<text x="${P.x(Math.max(-4,Math.min(4,tr.t.score)))+12}" y="${P.y(tr.t.p)+18}" font-size="13" fill="${tr.c}" font-weight="700">${tr.l}: ${tr.t.p.toFixed(2)}</text>`:''));
+ if(big)s+=`<text x="${P.x(0)}" y="${P.h-4}" font-size="13" text-anchor="middle" fill="#4B6B66">score → (0.5 line at score 0)</text>`;
+ return`<svg viewBox="0 0 ${P.w} ${P.h}">${s}</svg>`}
+const MINI={data:miniData,enc:miniEnc,conv:(T,b)=>miniZ(T,b,'c1',[0,1,2,3]),pool:(T,b)=>miniZ(T,b,'pool',[1,3]),read:miniRead};
+const tk=(v,l,c)=>`<span class="tk ${c||''}"><b>${v}</b><small>${l}</small></span>`,op=o=>`<span class="op">${o}</span>`,f2=x=>x.toFixed(2),sg=x=>x<0?'−'+Math.abs(x).toFixed(2):x.toFixed(2);
+const fx=(parts,note)=>`<div class="fx">${parts.join('')}</div>${note?`<div class="fxn">${note}</div>`:''}`;
+const TEXT={
+ data:['Make the four values comparable','Each measurement becomes a <b>z-score</b>: how far it is above (+) or below (−) the average training skull, in standard deviations.',
+  t=>t?fx([tk(f2(t.z[0]),'z-score','res'),op('='),op('('),tk(f2(v2[0]),'your value'),op('−'),tk(f2(D.mean[0]),'average'),op(')'),op('÷'),tk(f2(D.scale[0]),'spread (SD)')],'worked example for A · orbital width'):
+   fx([tk('z','z-score','res'),op('='),op('('),tk('value',''),op('−'),tk('average',''),op(')'),op('÷'),tk('SD','')])],
+ enc:['Turn numbers into qubit rotations','Each z-score rotates one qubit. The model <b>learned</b> how strongly each measurement turns its qubit: one scale and one offset per qubit.',
+  t=>t?fx([tk(f2(t.ang[0]),'angle (rad)','res'),op('='),tk(sg(W[13]),'learned scale'),op('×'),tk(f2(t.z[0]),'z-score'),op('+'),tk(sg(W[17]),'learned offset')],'worked example for A · orbital width'):
+   fx([tk('angle','','res'),op('='),tk('scale','learned'),op('×'),tk('z',''),op('+'),tk('offset','learned')])],
+ conv:['Let neighbouring qubits share information','Two convolution layers apply the <b>same</b> learned rotations to each neighbouring pair and link them with CNOT gates. The chart shows each qubit\'s reading (−1 to +1) after layer 2.',
+  ()=>fx([tk('3','pairs per layer'),op('×'),tk('2','layers'),op('→'),tk('12','learned angles','res')],'q0–q1 · q2–q3 · q1–q2, same angles for every pair')],
+ pool:['Keep the important half','A learned controlled rotation passes what q0 and q2 know into q1 and q3; q0 and q2 are then <b>dropped</b>.',
+  ()=>fx([tk('4','qubits in'),op('→'),tk('1','learned angle'),op('→'),tk('2','qubits out','res')],'q0 → q1 and q2 → q3')],
+ read:['From two qubits to a probability','q1 and q3 are measured. Their readings are weighted, added and passed through a <b>sigmoid</b> to give a value from 0 to 1. At 0.50 or more the skull is estimated male.',
+  t=>t?fx([tk(sg(W[21]),'weight'),op('×'),tk(f2(t.pool[1]),'q1 reading'),op('+'),tk(sg(W[22]),'weight'),op('×'),tk(f2(t.pool[3]),'q3 reading'),op('+'),tk(sg(W[23]),'bias'),op('='),tk(f2(t.score),'score'),op('→'),tk(f2(t.p),'probability','res')]):
+   fx([tk('w₁ × q1',''),op('+'),tk('w₂ × q3',''),op('+'),tk('bias',''),op('→'),tk('sigmoid',''),op('→'),tk('p','probability','res')])]};
+function sliders2(){const box=document.getElementById('sl2');
+ if(mode=='cmp'){box.innerHTML=`<div class="cmpkey"><span><i style="background:${FC}"></i>Average female skull <small>${D.female.map((x,k)=>L[k]+' '+x.toFixed(1)).join(' · ')}</small></span><span><i style="background:${MCc}"></i>Average male skull <small>${D.male.map((x,k)=>L[k]+' '+x.toFixed(1)).join(' · ')}</small></span></div>`;return}
+ box.innerHTML=D.names.map((nm,k)=>`<label class="s2"><span><b>${L[k]}</b> ${nm}</span><input type="range" min="${D.range[k][0]}" max="${D.range[k][1]}" step="0.01" value="${v2[k]}" data-k="${k}"><output>${v2[k].toFixed(2)} mm</output></label>`).join('')+`<button class="reset" id="reset2">↺ use page-1 values</button>`;
+ box.querySelectorAll('input').forEach(r=>r.oninput=()=>{v2[+r.dataset.k]=+r.value;r.nextElementSibling.textContent=(+r.value).toFixed(2)+' mm';render2()});
+ document.getElementById('reset2').onclick=()=>{v2=v.slice();sliders2();render2()}}
+function render2(){const T=traces();
+ document.getElementById('circ').innerHTML=circuitSVG(mode=='one'?T[0].t:null);
+ document.querySelectorAll('#circ .stg').forEach(e=>e.onclick=()=>openDrawer(e.dataset.s));
+ openDrawer(sel||'data')}
+function openDrawer(id){sel=id;const T=traces(),[h,p,eq]=TEXT[id],i=STAGES.findIndex(x=>x[0]==id);
+ document.querySelectorAll('#circ .stg').forEach(g=>g.classList.toggle('hl',g.dataset.s==id));
+ const b=document.getElementById('dbody');
+ b.innerHTML=`<div class="ptext fade"><div class="dk">Step ${i+1} of 5</div><h4>${h}</h4><p>${p}</p>${eq(mode=='one'?T[0].t:null)}
+  <div class="dnav"><button ${i==0?'disabled':''} data-go2="${i-1}">← Back</button><span class="dots">${STAGES.map((_,j)=>`<i class="${j==i?'on':''}" data-go2="${j}"></i>`).join('')}</span><button ${i==4?'disabled':''} data-go2="${i+1}">Next →</button></div></div>
+  <div class="pchart fade" style="animation-delay:.08s">${MINI[id](T,true)}${mode=='cmp'?`<div class="legend"><span><i style="background:${FC}"></i>average female</span><span><i style="background:${MCc}"></i>average male</span></div>`:''}</div>`;
+ b.querySelectorAll('[data-go2]').forEach(x=>x.onclick=()=>openDrawer(STAGES[+x.dataset.go2][0]))}
+document.querySelectorAll('#mode a').forEach(a=>a.onclick=()=>{mode=a.dataset.mode;document.querySelectorAll('#mode a').forEach(x=>x.classList.toggle('on',x==a));sliders2();render2()});
+function drawCircuit(){if(!v2)v2=v.slice();sliders2();render2()}
+document.querySelectorAll('.seg a[data-sub]').forEach(a=>a.onclick=()=>{document.querySelectorAll('.seg a[data-sub]').forEach(x=>x.classList.toggle('on',x==a));
+ document.querySelectorAll('.sub2').forEach(s=>s.classList.toggle('on',s.id==a.dataset.sub));if(a.dataset.sub=='train')drawLoss();if(a.dataset.sub=='tune'){drawStages('Macro F1');drawTune()}});
+
+function drawLoss(){const all=D.history.flatMap(h=>h.loss),P=svgPlot(620,330,[1,Math.max(...D.history.map(h=>h.loss.length))],[Math.min(...all)*.97,Math.max(...all)*1.02],[54,14,40,14]);let s='';
+ for(let k=0;k<=4;k++){const y=P.y(P.y?Math.min(...all)*.97+k/4*(Math.max(...all)*1.02-Math.min(...all)*.97):0),val=Math.min(...all)*.97+k/4*(Math.max(...all)*1.02-Math.min(...all)*.97);
+  s+=`<line x1="54" x2="606" y1="${P.y(val)}" y2="${P.y(val)}" stroke="#EEF3F2"/><text x="46" y="${P.y(val)+4}" font-size="13" text-anchor="end" fill="#4B6B66">${val.toFixed(2)}</text>`}
+ [1,20,40,60].forEach(e=>s+=`<text x="${P.x(e)}" y="310" font-size="13" text-anchor="middle" fill="#4B6B66">${e}</text>`);
+ D.history.forEach((h,i)=>{const pts=h.loss.map((l,e)=>`${P.x(e+1).toFixed(1)},${P.y(l).toFixed(1)}`).join(' L');const best=h.loss.indexOf(Math.min(...h.loss));
+  s+=`<path class="curve" d="M${pts}" fill="none" stroke="#0F766E" stroke-width="2.2" opacity="${.45+i*.1}" style="animation-delay:${i*.25}s"/>
+  <circle cx="${P.x(best+1)}" cy="${P.y(h.loss[best])}" r="6" fill="#B45309" stroke="#fff" stroke-width="2" opacity="0"><animate attributeName="opacity" to="1" begin="${2+i*.25}s" dur=".3s" fill="freeze"/></circle>`});
+ s+=`<text x="330" y="328" font-size="14" text-anchor="middle" fill="#17433F">epoch</text>`;
+ document.getElementById('loss').innerHTML=`<svg viewBox="0 0 620 330" style="width:100%;height:340px">${s}</svg><p class="sub" style="margin:4px 0 0">Curves from the cross-validated QCNN of notebook 15; the final model (notebook 27) stopped at epoch ${D.train.best}.</p>`;
+ document.getElementById('tfacts').innerHTML=[[D.train.params,'trainable parameters'],[D.train.lr,'learning rate (Adam)'],[D.train.batch,'skulls per batch'],[D.train.patience,'epochs of patience'],[D.train.fit,'skulls to train on'],[D.train.stop,'skulls to decide when to stop']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}
+function drawStages(metric){const lo=.6,hi=.8;
+ document.getElementById('stagebars').innerHTML=D.stages.map((s,i)=>`<div class="sb ${i==2?'last':''}"><b>${(s[metric]*100).toFixed(1)}%</b><div class="bar" style="height:0"></div></div>`).join('');
+ document.getElementById('stagelabels').innerHTML=D.stages.map(s=>`<div>${s.name}<small>${s.nb}</small></div>`).join('');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.sb .bar').forEach((b,i)=>b.style.height=((D.stages[i][metric]-lo)/(hi-lo)*170)+'px')));}
+document.querySelectorAll('#stm a').forEach(a=>a.onclick=()=>{document.querySelectorAll('#stm a').forEach(x=>x.classList.toggle('on',x==a));drawStages(a.dataset.m)});
+function drawTune(){const groups=[...new Set(D.tuning.map(t=>t.group))],lo=-.01,hi=.01,X=x=>(Math.max(lo,Math.min(hi,x))-lo)/(hi-lo)*100;
+ document.getElementById('tunechart').innerHTML=groups.map((g,i)=>{const rows=D.tuning.filter(t=>t.group==g),best=rows.reduce((a,b)=>b.diff>a.diff?b:a),kept=rows.find(t=>t.kept);
+  return`<div class="tr" style="animation-delay:${i*.07}s"><div><b>${g}</b><small>${rows.length} setting${rows.length>1?'s':''} tried</small></div>
+  <div class="tt"><div class="tn" style="left:${X(-.0048)}%;width:${X(.0048)-X(-.0048)}%"></div><div class="t0" style="left:${X(0)}%"></div>
+   <div class="tb ${kept?'k':''}" style="left:${X(Math.min(0,best.diff))}%;--w:${Math.abs(X(best.diff)-X(0))}%"></div></div>
+  <span class="pill ${kept?'k':''}">${kept?'✓ kept: '+kept.change:(best.diff>.0048?'✗ failed 2-of-3':'✗ no real gain')}</span></div>`}).join('')+
+  `<div class="tax"><span style="left:${X(-.01)}%">−1</span><span style="left:${X(0)}%">0</span><span style="left:${X(.01)}%">+1 pt</span></div>
+   <div class="legend"><span><i style="background:#DCEFEA;border-radius:2px"></i>noise band ±0.48 pts</span><span>bar = best setting in that experiment</span></div>`}
+
+/* ---------- page 3: comparison ---------- */
+let metric='Macro F1';
+const MC={'QCNN':'#0F766E','CNN':'#5B7FA6','Logistic regression':'#C9A45C','XGBoost':'#A97C93','MLP':'#8F9DA6'};
+const SN=n=>n=='Logistic regression'?'Log. regression':n;
+const MD=D.models,fin=MD.find(m=>m.final),pct=x=>(x*100).toFixed(1)+'%',EC={Chinese:'#0F766E',Indian:'#F59E0B',Malay:'#6366F1'};
+function countUp(el,to,fmt,ms=900){const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function renderCompare(){
+ document.getElementById('tiles').innerHTML=D.metrics.map((k,i)=>{const best=Math.max(...MD.map(m=>m.mean[k])),rank=[...MD].sort((a,b)=>b.mean[k]-a.mean[k]).indexOf(fin)+1;
+  return`<div class="tile ${k==metric?'on':''}" data-k="${k}">${i==0?'<span class="badge">main metric</span>':''}<div class="l">${k}</div><div class="v">${k=='ROC AUC'?fin.mean[k].toFixed(3):pct(fin.mean[k])}</div><div class="s">QCNN · rank ${rank} of ${MD.length}</div></div>`}).join('');
+ document.querySelectorAll('.tile').forEach(t=>{t.onclick=()=>{metric=t.dataset.k;renderCompare()};const k=t.dataset.k;if(!renderCompare.done)countUp(t.querySelector('.v'),fin.mean[k],x=>k=='ROC AUC'?x.toFixed(3):(x*100).toFixed(1)+'%')});renderCompare.done=true;
+ const lo=metric.includes('recall')?.55:.65,hi=metric.includes('recall')?.9:.88,X=x=>Math.max(0,(x-lo)/(hi-lo)*100);
+ document.getElementById('t1').textContent=metric+' by model';document.getElementById('t2').textContent=metric+' by ethnicity';
+ document.getElementById('t3').textContent=metric+' on each test fold';document.getElementById('t4').textContent='Folds won by QCNN · '+metric;
+ const rank=document.getElementById('rank');
+ if(!rank.children.length)rank.innerHTML=MD.map((m,i)=>`<div class="mrow ${m.final?'final':''}"><span><i class="sw" style="background:${MC[m.name]}"></i>${SN(m.name)}<br><small style="font-weight:400;color:#4B6B66">${m.params.toLocaleString()} ${m.unit}</small></span><div class="mtrack"><div class="mbar" style="width:0;background:${MC[m.name]};opacity:${m.final?1:.8}"></div></div><b class="mv"></b></div>`).join('');
+ [...rank.children].forEach((row,i)=>{const m=MD[i],mu=m.mean[metric],sd=m.std[metric];
+  requestAnimationFrame(()=>{row.querySelector('.mbar').style.width=X(mu)+'%';});
+  row.querySelector('.mv').textContent=metric=='ROC AUC'?mu.toFixed(3):pct(mu)});
+ document.getElementById('rankaxis').innerHTML=[lo,(lo+hi)/2,hi].map(x=>`<span>${Math.round(x*100)}%</span>`).join('');
+ const eth=document.getElementById('ethn'),elo=metric.includes('recall')?.5:.62,ehi=metric.includes('recall')?.92:.86,EX=x=>(x-elo)/(ehi-elo)*100;
+ if(!eth.children.length)eth.innerHTML=MD.map(m=>`<div class="erow ${m.final?'final':''}"><span><i class="sw" style="background:${MC[m.name]}"></i>${SN(m.name)}</span><div class="etrack"><div class="ewr"></div>${Object.keys(EC).map((e,j)=>`<div class="edot sh${j}" data-e="${e}" style="background:${MC[m.name]};left:50%"></div>`).join('')}</div></div>`).join('')+
+  `<div class="axis" style="margin-left:177px;margin-right:0" id="eaxis"></div>`;
+ [...eth.querySelectorAll('.erow')].forEach((row,i)=>{const vals=Object.keys(EC).map(e=>MD[i].eth[e][metric]);
+  row.querySelectorAll('.edot').forEach((dt,j)=>{dt.style.left=EX(vals[j])+'%';dt.title=`${Object.keys(EC)[j]}: ${pct(vals[j])}`});
+  const r=row.querySelector('.ewr');r.style.left=EX(Math.min(...vals))+'%';r.style.width=(EX(Math.max(...vals))-EX(Math.min(...vals)))+'%'});
+ document.getElementById('eaxis').innerHTML=[elo,(elo+ehi)/2,ehi].map(x=>`<span>${Math.round(x*100)}%</span>`).join('');
+ drawRadar();drawFolds();drawWins();}
+let radarPrev=null;
+function drawRadar(){const keys=D.metrics,show=[...MD].reverse(),col=show.map(m=>MC[m.name]);
+ const cx=200,cy=140,R=105,lo=.68,hi=.86,pt=(k,v)=>{const a=-Math.PI/2+k*2*Math.PI/keys.length,r=Math.max(0,(v-lo)/(hi-lo))*R;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+ let s='';[.25,.5,.75,1].forEach(f=>s+=`<polygon points="${keys.map((_,k)=>pt(k,lo+f*(hi-lo)).join(',')).join(' ')}" fill="none" stroke="#E3EFEB"/>`);
+ keys.forEach((k,i)=>{const[x,y]=pt(i,hi+.035);s+=`<line x1="${cx}" y1="${cy}" x2="${pt(i,hi)[0]}" y2="${pt(i,hi)[1]}" stroke="#E3EFEB"/><text x="${x}" y="${y+4}" font-size="13.5" text-anchor="middle" fill="${k==metric?'#0F766E':'#17433F'}" font-weight="${k==metric?700:500}">${k}</text>`});
+ show.forEach((m,j)=>s+=`<polygon points="${keys.map((k,i)=>pt(i,m.mean[k]).join(',')).join(' ')}" fill="${col[j]}" fill-opacity="${show[j].final?.2:0}" stroke="${col[j]}" stroke-width="${show[j].final?3.2:1.8}" style="transform-origin:${cx}px ${cy}px;animation:grow .8s ${j*.15}s ease both"/>`);
+ document.getElementById('radar').innerHTML=`<style>@keyframes grow{from{transform:scale(.2);opacity:0}}</style><svg viewBox="0 0 400 285">${s}</svg>`;
+ document.getElementById('radarlegend').innerHTML=MD.map((m,j)=>`<span><i style="background:${col[j]}"></i>${m.name}</span>`).join('')+'<span>axes 68–86%</span>';}
+function drawFolds(){const all=MD.flatMap(m=>m.folds[metric]),lo=Math.min(...all)-.01,hi=Math.max(...all)+.01,P=svgPlot(400,270,[lo,hi],[0,MD.length],[118,8,30,10]);let s='';
+ [0,.5,1].forEach(f=>{const x=lo+f*(hi-lo);s+=`<line x1="${P.x(x)}" x2="${P.x(x)}" y1="8" y2="240" stroke="#EEF3F2"/><text x="${P.x(x)}" y="258" font-size="13" text-anchor="middle" fill="#4B6B66">${Math.round(x*100)}%</text>`});
+ MD.forEach((m,i)=>{const y=30+i*44;let seed=i*7+1;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  s+=`<text x="110" y="${y+5}" font-size="14.5" text-anchor="end" fill="#17433F" font-weight="${m.final?700:400}">${m.name.replace('Logistic regression','Log. regression')}</text>`;
+  m.folds[metric].forEach((v,j)=>s+=`<circle cx="${P.x(v)}" cy="${y+(rnd()-.5)*20}" r="4.5" fill="${MC[m.name]}" opacity="0"><animate attributeName="opacity" to="${m.final?.9:.7}" begin="${(j*.03).toFixed(2)}s" dur=".25s" fill="freeze"/></circle>`);
+  const mu=m.folds[metric].reduce((a,b)=>a+b)/15;s+=`<line x1="${P.x(mu)}" x2="${P.x(mu)}" y1="${y-15}" y2="${y+15}" stroke="#17433F" stroke-width="3"/>`});
+ document.getElementById('folds').innerHTML=`<svg viewBox="0 0 400 270">${s}</svg>`;}
+function drawWins(){document.getElementById('wins').innerHTML=MD.filter(m=>!m.final).map(m=>{let w=0,t=0;fin.folds[metric].forEach((v,i)=>{const o=m.folds[metric][i];if(Math.abs(v-o)<1e-9)t++;else if(v>o)w++});const l=15-w-t;
+  return`<div class="wl"><span><i class="sw" style="background:${MC[m.name]}"></i>vs ${SN(m.name)}</span><div class="wbar"><i style="width:${w/15*100}%;background:var(--teal)"></i><i style="width:${t/15*100}%;background:#DDE7E5"></i><i style="width:${l/15*100}%;background:${MC[m.name]};opacity:.75"></i></div><b>${w}–${l}</b></div>`}).join('')+
+  `<p class="sub" style="margin:14px 0 0">Each of the 15 test folds is one head-to-head: same skulls, same split.</p>`;}
+
+/* ---------- start-up ---------- */
+document.getElementById('eth').insertAdjacentHTML('beforeend',Object.keys(D.models[0].eth).map(g=>`<option>${g}</option>`).join(''));
+document.getElementById('eth').onchange=estimate;
+if(D.records.length){const r=document.getElementById('records');
+ r.innerHTML=`<select id="rec"><option value="">Load a record from your uploaded file…</option>${D.records.map((x,i)=>`<option value="${i}">${x.label}</option>`).join('')}</select>`;
+ document.getElementById('rec').onchange=e=>{const x=D.records[+e.target.value];if(!x)return;v=x.values.slice();
+  v.forEach((y,k)=>document.getElementById('in'+k).value=y.toFixed(2));document.getElementById('vout').dataset.rec=x.sex||'';estimate()}}
+// the in-browser QCNN must give the same output as the saved PennyLane model
+const bad=D.check.filter(c=>Math.abs(qcnn(c.values)-c.p)>1e-6);
+if(bad.length)document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="msg err">The in-browser model does not match the saved model. Do not use these results.</div>');
+document.body.dataset.check=bad.length?'failed':'passed';
+estimate(); show('__PAGE__');
+// grow the frame to fit the page, so there is only one scroll bar
+const fit=()=>{try{const f=window.frameElement;if(f){const h=document.querySelector('main').getBoundingClientRect().height+8;f.style.height=h+'px';f.height=h}}catch(e){}};
+new ResizeObserver(fit).observe(document.querySelector('main'));fit();
+</script></body></html>

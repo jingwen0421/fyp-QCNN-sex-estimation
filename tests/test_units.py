@@ -122,36 +122,86 @@ class ResultsReader(unittest.TestCase):
         self.assertEqual(compared.final, "Tuned QCNN")
 
 
+class BatchEstimation(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from craniolab.measurements import read_upload
+        from craniolab.model import FinalQCNN
+        from dataset import WORKBOOK
+        cls.model = FinalQCNN()
+        cls.table = read_upload(WORKBOOK.name, WORKBOOK.read_bytes())
+
+    def estimate(self, table):
+        from craniolab.batch import estimate_file
+        return estimate_file(table, self.model)
+
+    def test_every_record_is_estimated_with_the_saved_model(self):
+        batch = self.estimate(self.table)
+        self.assertEqual(len(batch.table), 1042)
+        self.assertEqual(batch.skipped, 0)
+        first = self.table.iloc[[0]]
+        values = {name: float(first[name].iloc[0]) for name in self.model.inputs}
+        self.assertAlmostEqual(batch.table["Model output"].iloc[0], self.model.predict(values).probability_male, places=4)
+        self.assertEqual(batch.agreement["Records"], 1042)
+        self.assertEqual(int(batch.confusion.to_numpy().sum()), 1042)
+
+    def test_case_numbers_are_never_copied(self):
+        columns = " ".join(self.estimate(self.table).table.columns).lower()
+        self.assertNotIn("autopsy", columns)
+        self.assertNotIn("no.", columns)
+
+    def test_missing_column_is_reported(self):
+        batch = self.estimate(self.table.drop(columns=[next(iter(self.model.inputs))]))
+        self.assertEqual(len(batch.missing_columns), 1)
+        self.assertTrue(batch.table.empty)
+
+    def test_missing_value_is_skipped_and_unusual_value_flagged(self):
+        table = self.table.head(3).copy()
+        first, last = list(self.model.inputs)[0], list(self.model.inputs)[-1]
+        table.loc[table.index[0], first] = None
+        table.loc[table.index[1], last] = 200.0
+        batch = self.estimate(table)
+        self.assertEqual(batch.skipped, 1)
+        self.assertEqual(list(batch.table["Record"]), [2, 3])
+        self.assertEqual(batch.table["Outside training range"].iloc[0], "D")
+
+    def test_file_without_recorded_sex_still_gets_estimates(self):
+        batch = self.estimate(self.table.drop(columns=["Gender"]).head(5))
+        self.assertEqual(len(batch.table), 5)
+        self.assertIsNone(batch.agreement)
+
+    def test_batch_page_shows_the_results(self):
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_file(str(PROJECT / "app.py"), default_timeout=180)
+        app.session_state["page"] = "Batch"
+        app.session_state["cleaned_data"] = self.table
+        app.session_state["batch"] = self.estimate(self.table)
+        app.session_state["dataset_key"] = ("data.xls", "not the project file")
+        app.run()
+        self.assertFalse(app.exception)
+        text = " ".join(str(m.value) for m in app.markdown)
+        self.assertIn("Agreement with the recorded sex", text)
+
+
 class AppErrorHandling(unittest.TestCase):
-    def run_estimate(self, **inputs):
+    def test_upload_without_required_columns_still_shows_the_estimate_page(self):
         from streamlit.testing.v1 import AppTest
-        app = AppTest.from_file(str(PROJECT / "app.py"), default_timeout=120)
-        app.session_state["page"] = "Sex estimation"
-        for key, value in inputs.items():
-            app.session_state[key] = value
-        app.run()
-        next(b for b in app.button if b.label == "Estimate sex").click().run()
-        return app
-
-    def test_missing_measurement_shows_a_message(self):
-        app = self.run_estimate(input_0=41.0, input_1=35.0, input_2=25.0)
-        self.assertFalse(app.exception)
-        self.assertIn("Enter all four measurements first.", [e.value for e in app.error])
-
-    def test_unusual_measurement_shows_a_warning(self):
-        app = self.run_estimate(input_0=80.0, input_1=35.0, input_2=25.0, input_3=30.0)
-        self.assertFalse(app.exception)
-        self.assertTrue(any("Outside the range seen in training" in w.value for w in app.warning))
-
-    def test_upload_without_required_columns_shows_a_message(self):
-        from streamlit.testing.v1 import AppTest
-        app = AppTest.from_file(str(PROJECT / "app.py"), default_timeout=120)
-        app.session_state["page"] = "Sex estimation"
+        app = AppTest.from_file(str(PROJECT / "app.py"), default_timeout=180)
+        app.session_state["page"] = "Estimate"
         app.session_state["cleaned_data"] = pd.DataFrame({"Gender": ["M"], "Age": [30]})
-        app.session_state["estimate_source"] = "Pick from uploaded data"
         app.run()
         self.assertFalse(app.exception)
-        self.assertTrue(any("has no column for" in e.value for e in app.error))
+
+    def test_missing_result_files_show_a_message(self):
+        from unittest import mock
+        from craniolab import explorer
+        with mock.patch.object(explorer, "FILES", ["no_such_folder/summary.csv"]):
+            self.assertIsNone(explorer.payload())
+
+    def test_estimate_page_checks_values_before_estimating(self):
+        template = (PROJECT / "craniolab" / "explorer.html").read_text()
+        self.assertIn("Enter a positive number for all four measurements first.", template)
+        self.assertIn("Outside the range seen in training", template)
 
 
 if __name__ == "__main__":

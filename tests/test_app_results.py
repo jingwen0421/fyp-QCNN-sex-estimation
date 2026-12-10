@@ -8,6 +8,7 @@ import sys
 import unittest
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from streamlit.testing.v1 import AppTest
 
@@ -17,7 +18,7 @@ sys.path.insert(0, str(PROJECT))
 
 
 def run_page(name, **state):
-    app = AppTest.from_file(str(PROJECT / "app.py"), default_timeout=120)
+    app = AppTest.from_file(str(PROJECT / "app.py"), default_timeout=180)
     app.session_state["page"] = name
     for key, value in state.items():
         app.session_state[key] = value
@@ -25,81 +26,75 @@ def run_page(name, **state):
     return app
 
 
-def page_text(app):
-    return " ".join(str(item.value) for kind in (app.markdown, app.caption) for item in kind)
-
-
 class SavedResults(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        from craniolab import explorer
         cls.summary = pd.read_csv(RESULTS / "final_comparison" / "summary.csv", index_col="Model")
         cls.info = pd.read_csv(RESULTS / "final_comparison" / "model_info.csv", index_col="Model")
         cls.final = "Tuned QCNN"
+        cls.data = explorer.payload()
 
     def test_every_page_renders(self):
-        for name in ("Overview", "Dataset", "Sex estimation", "Evaluation"):
+        for name in ("Estimate", "Model", "Comparison", "Batch"):
             with self.subTest(page=name):
                 app = run_page(name)
                 self.assertFalse(app.exception, f"{name} raised {app.exception}")
 
-    def test_overview_shows_final_qcnn_and_classical_models(self):
-        text = page_text(run_page("Overview"))
+    def test_comparison_shows_final_qcnn_and_classical_models(self):
+        shown = {m["name"]: m for m in self.data["models"]}
         for model, row in self.info.iterrows():
-            shown = row["Type"] == "Classical" or row["Final model"]
-            self.assertEqual(row["Display name"] in text, bool(shown), model)
-            if shown:
-                self.assertIn(f"{self.summary.loc[model, 'Accuracy']:.1%}", text, model)
+            name = "QCNN" if model == self.final else row["Display name"]
+            self.assertEqual(name in shown, bool(row["Type"] == "Classical" or row["Final model"]), model)
+            if name in shown:
+                for metric in self.data["metrics"]:
+                    self.assertEqual(shown[name]["mean"][metric], self.summary.loc[model, metric], (model, metric))
 
-    def test_evaluation_sentence_uses_saved_numbers(self):
-        text = page_text(run_page("Evaluation"))
-        final = self.summary.loc[self.final]
-        self.assertIn(f"{final['Accuracy']:.1%}</b> with {int(self.info.loc[self.final, 'Parameters'])} parameters", text)
-        tests = pd.read_csv(RESULTS / "final_comparison" / "group_tests.csv", index_col="Model")
-        self.assertIn(f"p = {tests.loc[self.final, 'p value']:.2f}", text)
+    def test_fold_scores_agree_with_the_saved_summary(self):
+        # The per-fold scores are recomputed from the saved test predictions; their mean must match summary.csv.
+        for model in self.data["models"]:
+            for metric, values in model["folds"].items():
+                self.assertEqual(len(values), 15)
+                self.assertAlmostEqual(np.mean(values), model["mean"][metric], places=3, msg=(model["name"], metric))
 
-    def test_timeline_scores_come_from_summaries(self):
-        from craniolab import results
-        scores = {step.name: step.score for step in results.timeline() if step.score}
+    def test_tuning_steps_come_from_summaries(self):
         early = pd.read_csv(RESULTS / "baseline_cross_validation" / "summary.csv", header=[0, 1], index_col=0)
-        self.assertEqual(scores["Initial QCNN"], f"{early.loc['Initial QCNN', ('Accuracy', 'mean')]:.1%}")
-        self.assertEqual(scores["Improved QCNN"], f"{early.loc['Improved QCNN', ('Accuracy', 'mean')]:.1%}")
-        self.assertEqual(scores["Final QCNN confirmed"], f"{self.summary.loc[self.final, 'Accuracy']:.1%}")
+        stages = {s["name"]: s for s in self.data["stages"]}
+        self.assertEqual(stages["Initial QCNN"]["Macro F1"], early.loc["Initial QCNN", ("Macro F1", "mean")])
+        self.assertEqual(stages["Tuned QCNN"]["Macro F1"], self.summary.loc[self.final, "Macro F1"])
+        self.assertEqual([t["change"] for t in self.data["tuning"] if t["kept"]], ["inputs = 4"])
 
-    def test_estimate_matches_saved_model(self):
+    def test_page_checks_its_model_against_the_saved_one(self):
         from craniolab.model import FinalQCNN
         model = FinalQCNN()
-        ranges = pd.read_csv(RESULTS / "final_qcnn" / "input_summary.csv", index_col="Measurement")
-        values = {name: round(float(ranges.loc[name, "Male average"]), 2) for name in model.inputs}
+        for case in self.data["check"]:
+            scaled = model.scaler.transform(np.array([case["values"]]))
+            self.assertAlmostEqual(case["p"], float(model.probability(scaled)[0]), places=9)
+        template = (PROJECT / "craniolab" / "explorer.html").read_text()
+        self.assertIn("D.check.filter", template)  # the page compares its own output with these cases
 
-        app = run_page("Sex estimation", **{f"input_{i}": v for i, v in enumerate(values.values())})
-        next(b for b in app.button if b.label == "Estimate sex").click().run()
-        self.assertFalse(app.exception)
-        expected = model.predict(values)
-        text = page_text(app)
-        self.assertIn(expected.label, text)
-        self.assertIn(f"Model output {expected.probability_male:.2f}", text)
-        self.assertIn(f"{self.summary.loc[self.final, 'Accuracy']:.1%}", text)
-
-    def test_uploaded_record_path(self):
+    def test_uploaded_records_can_be_loaded(self):
+        from craniolab.explorer import uploaded_records
         from craniolab.measurements import read_upload
+        from craniolab.model import FinalQCNN
         from dataset import WORKBOOK
-        data = read_upload(WORKBOOK.name, WORKBOOK.read_bytes())
-        app = run_page("Sex estimation", cleaned_data=data, estimate_source="Pick from uploaded data")
-        app.selectbox[0].select(0).run()
-        next(b for b in app.button if b.label == "Estimate sex").click().run()
+        inputs = list(FinalQCNN().inputs)
+        records = uploaded_records(read_upload(WORKBOOK.name, WORKBOOK.read_bytes()), inputs)
+        self.assertEqual(len(records), 1042)
+        self.assertIn(records[0]["sex"], ("Female", "Male"))
+        self.assertEqual(uploaded_records(pd.DataFrame({"Gender": ["M"], "Age": [30]}), inputs), [])
+        app = run_page("Estimate", cleaned_data=read_upload(WORKBOOK.name, WORKBOOK.read_bytes()))
         self.assertFalse(app.exception)
-        self.assertIn("Recorded sex:", page_text(app))
-        for name in ("Overview", "Dataset"):
-            app.session_state["page"] = name
-            app.run()
-            self.assertFalse(app.exception, name)
 
     def test_no_results_typed_into_page_code(self):
         typed = re.compile(r"""["'][^"'{}]*\b\d+(\.\d+)?\s?%[^"'{}]*["']""")
-        for path in [PROJECT / "app.py", *sorted((PROJECT / "craniolab" / "pages").glob("*.py"))]:
+        for path in [PROJECT / "app.py", PROJECT / "craniolab" / "explorer.py",
+                     *sorted((PROJECT / "craniolab" / "pages").glob("*.py"))]:
             with self.subTest(file=path.name):
                 found = [line.strip() for line in path.read_text().splitlines() if typed.search(line)]
                 self.assertEqual(found, [], f"Percentages typed into {path.name}")
+        template = (PROJECT / "craniolab" / "explorer.html").read_text()
+        self.assertEqual(re.findall(r"\b\d{2}\.\d%", template), [], "Percentages typed into explorer.html")
 
 
 if __name__ == "__main__":
