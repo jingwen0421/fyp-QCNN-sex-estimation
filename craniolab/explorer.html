@@ -38,6 +38,9 @@ main{padding:2px 2px 28px}
 .fld{display:flex;align-items:center;border:1.5px solid #C9DED9;border-radius:10px;background:var(--bg);transition:.2s} .fld:focus-within{border-color:var(--teal2);box-shadow:0 0 0 4px #14B8A633;background:#fff}
 .fld input{width:100%;border:0;background:none;outline:none;font-size:18px;font-weight:700;color:var(--ink);padding:8px 4px 8px 10px;text-align:right} .fld span{color:var(--muted);font-size:13px;padding-right:10px}
 .inp.warn .fld{border-color:var(--fem)}
+.rltog{border:0;background:none;color:var(--teal);font-size:14px;font-weight:600;cursor:pointer;padding:4px 8px;text-decoration:underline}
+.rl{display:grid;grid-template-columns:30px 1fr 1fr;gap:8px;align-items:center;padding:0 8px 8px} .rl[hidden]{display:none}
+.rl .fld input{font-size:15px;padding:6px 4px 6px 8px} .rl em{grid-column:2/-1;font-style:normal;font-size:13px;color:var(--muted)}
 .row{display:flex;gap:10px;margin-top:12px} select{font-size:15px;padding:0 12px;border:1.5px solid #C9DED9;border-radius:10px;background:#fff;color:var(--ink)}
 .btn{flex:1;border:0;border-radius:10px;background:var(--teal);color:#fff;font-size:16.5px;font-weight:700;padding:12px;cursor:pointer;transition:.2s} .btn:hover{background:#0B5F58}
 .result{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:center;background:linear-gradient(135deg,#0F766E,#0B4F4A);color:#fff;border:0}
@@ -197,7 +200,7 @@ main{padding:2px 2px 28px}
 <!-- ================= PAGE 1 ================= -->
 <section class="screen" id="p1"><div class="p1">
  <div class="card"><div class="title"><span class="n">1</span>Enter four measurements</div>
-  <div class="skull">__SKULL__</div><div id="records"></div><div id="inputs"></div><div class="msg" id="msg"></div>
+  <div class="skull">__SKULL__</div><div id="records"></div><div id="inputs"></div><button class="rltog" id="rltog" type="button">Enter right and left orbits separately</button><div class="msg" id="msg"></div>
   <div class="row"><select id="eth"><option value="">Ethnicity (optional)</option></select>
   <input id="age" type="number" min="0" max="120" step="1" placeholder="Age (optional)" title="Kept with the case details; the estimate uses the four measurements"></div>
   <div class="row"><button class="btn" id="go">Estimate sex</button></div></div>
@@ -290,6 +293,20 @@ const box=document.getElementById('inputs');
 D.names.forEach((nm,k)=>{box.insertAdjacentHTML('beforeend',`<label class="inp" data-m="${L[k]}"><b>${L[k]}</b><div class="nm">${nm}<small>usual ${D.range[k][0].toFixed(0)}–${D.range[k][1].toFixed(0)} mm · ${D.codes[k]}</small></div>
  <div class="fld"><input id="in${k}" type="number" step="0.01" value="${v[k].toFixed(2)}"><span>mm</span></div></label>`);});
 document.querySelectorAll('.inp input').forEach((el,k)=>el.oninput=()=>{v[k]=el.value===''?NaN:+el.value;document.getElementById('vout').dataset.rec='';markStale();});
+// The overall orbital width and height are the averages of the right and left values, so either can be typed.
+const SIDES=['Ec-Dc','UMo-Lmo'];
+D.codes.forEach((code,k)=>{if(!SIDES.includes(code))return;
+ document.getElementById('in'+k).closest('.inp').insertAdjacentHTML('afterend',`<div class="rl" id="rl${k}" hidden><span></span>
+  <div class="fld"><input type="number" step="0.01" placeholder="Right" aria-label="Right ${D.names[k].toLowerCase()}"><span>mm</span></div>
+  <div class="fld"><input type="number" step="0.01" placeholder="Left" aria-label="Left ${D.names[k].toLowerCase()}"><span>mm</span></div>
+  <em>${L[k]} is filled in as the average of right and left</em></div>`);
+ const [r,l]=document.querySelectorAll(`#rl${k} input`);
+ const fill=()=>{if(+r.value>0&&+l.value>0){v[k]=(+r.value + +l.value)/2;document.getElementById('in'+k).value=v[k].toFixed(2);document.getElementById('vout').dataset.rec='';markStale();}};
+ r.oninput=l.oninput=fill;
+ document.getElementById('in'+k).addEventListener('input',()=>{r.value=l.value='';});});
+document.getElementById('rltog').onclick=e=>{const open=document.getElementById('rl'+D.codes.indexOf(SIDES[0])).hidden;
+ SIDES.forEach(c=>document.getElementById('rl'+D.codes.indexOf(c)).hidden=!open);
+ e.target.textContent=open?'Hide right and left entry':'Enter right and left orbits separately';};
 // A changed value leaves the old result on screen until the user estimates again, so mark it as out of date.
 function markStale(){document.getElementById('result').classList.add('stale');document.getElementById('acc').classList.add('stale');const m=document.getElementById('msg');m.className='msg info';m.textContent='Values changed. Click Estimate sex to update the result.';}
 const mark=(k,on)=>document.querySelectorAll(`[data-m="${k}"]`).forEach(e=>e.classList.toggle('on',on));

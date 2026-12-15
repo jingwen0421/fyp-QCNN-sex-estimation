@@ -83,7 +83,7 @@ def tiles(items, main=None):
 
 def show_batch(batch, key):
     if batch.missing_columns:
-        st.error("The file has no column for: " + ", ".join(batch.missing_columns) + ". Use the CSV template's headings.")
+        st.error("The file has no column for: " + ", ".join(batch.missing_columns) + ". Use the CSV template's headings. For orbital width or height, right and left columns also work.")
         return
     table = batch.table
     if key[1] in VERIFIED_WORKBOOKS:

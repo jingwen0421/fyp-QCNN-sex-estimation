@@ -151,9 +151,18 @@ class BatchEstimation(unittest.TestCase):
         self.assertNotIn("no.", columns)
 
     def test_missing_column_is_reported(self):
-        batch = self.estimate(self.table.drop(columns=[next(iter(self.model.inputs))]))
-        self.assertEqual(len(batch.missing_columns), 1)
+        batch = self.estimate(self.table.drop(columns=["Rh-Ns Nasal Height"]))
+        self.assertEqual(batch.missing_columns, ["Nasal height"])
         self.assertTrue(batch.table.empty)
+
+    def test_overall_orbit_is_averaged_from_right_and_left(self):
+        from craniolab.batch import SIDES
+        full = self.estimate(self.table.head(20))
+        sides_only = self.estimate(self.table.head(20).drop(columns=list(SIDES)))
+        self.assertEqual(sides_only.missing_columns, [])
+        self.assertTrue(np.allclose(sides_only.table["Model output"], full.table["Model output"]))
+        without_left = self.table.head(20).drop(columns=list(SIDES) + ["LEc-LDc Left Orbital Width"])
+        self.assertEqual(self.estimate(without_left).missing_columns, ["Orbital width"])
 
     def test_missing_value_is_skipped_and_unusual_value_flagged(self):
         table = self.table.head(3).copy()

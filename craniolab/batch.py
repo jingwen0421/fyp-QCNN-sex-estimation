@@ -12,6 +12,10 @@ from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, recall_s
 from craniolab.measurements import find_column
 
 SEX = {"M": "Male", "F": "Female"}
+# In the dataset the overall orbital width and height are exactly the averages of the right and left
+# values, so a file with only the two sides can still be estimated.
+SIDES = {"Ec-Dc Orbital Width": ("REc-RDc Right Orbital Width", "LEc-LDc Left Orbital Width"),
+         "UMo-Lmo Orbital Height": ("RUMo-RLMo Right Orbital Height", "LUMo-LLMo Left Orbital Height")}
 
 
 @dataclass
@@ -30,16 +34,25 @@ def recorded_sex(table):
     return table[column].astype("string").str.strip().str.upper().str[:1].map(SEX)
 
 
+def input_values(table, name):
+    """One model input as numbers: its own column, else the average of its right and left columns."""
+    column = find_column(table, name)
+    if column is not None:
+        return pd.to_numeric(table[column], errors="coerce")
+    sides = [find_column(table, side) for side in SIDES.get(name, ())]
+    if sides and all(sides):
+        return table[sides].apply(pd.to_numeric, errors="coerce").mean(axis=1, skipna=False)
+    return None
+
+
 def estimate_file(table, model):
     """table: the uploaded file; model: craniolab.model.FinalQCNN."""
-    inputs = list(model.inputs)
-    columns = {name: find_column(table, name) for name in inputs}
-    missing = [model.inputs[name] for name, column in columns.items() if column is None]
+    found = {label: input_values(table, name) for name, label in model.inputs.items()}
+    missing = [label for label, column in found.items() if column is None]
     if missing:
         return Batch(pd.DataFrame(), len(table), missing, None, None)
 
-    values = table[[columns[n] for n in inputs]].apply(pd.to_numeric, errors="coerce")
-    values.columns = [model.inputs[n] for n in inputs]
+    values = pd.DataFrame(found)
     usable = values.notna().all(axis=1) & (values > 0).all(axis=1)
 
     out = pd.DataFrame({"Record": np.arange(1, len(table) + 1)}, index=table.index)
