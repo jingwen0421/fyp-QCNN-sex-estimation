@@ -185,10 +185,11 @@ def build_model(config):
     return predict_probability, pnp.array(np.concatenate(parts), requires_grad=True), decayed
 
 
-def train(config, fit_inputs, fit_labels, val_inputs, val_labels, test_inputs=None, return_model=False):
+def train(config, fit_inputs, fit_labels, val_inputs, val_labels, test_inputs=None, return_model=False, history=None):
     """Keep the weights with the lowest validation loss. Returns metrics, validation and test probabilities.
 
-    With return_model=True a fourth value is returned: the best weights and the fitted scaler, for saving."""
+    With return_model=True a fourth value is returned: the best weights and the fitted scaler, for saving.
+    Pass a list as history to record the training and validation loss after every epoch (it does not change training)."""
     config = {**BASE, **config}
     started = time.perf_counter()
     mode = config["ethnicity"]
@@ -241,6 +242,8 @@ def train(config, fit_inputs, fit_labels, val_inputs, val_labels, test_inputs=No
         val_loss = float(loss(weights, val_x, val_y))
         if not np.isfinite(val_loss):
             raise FloatingPointError("Validation loss is not finite.")
+        if history is not None:
+            history.append({"Epoch": epoch, "Training loss": float(loss(weights, fit_x, fit_y)), "Validation loss": val_loss})
         if val_loss < best_loss:
             best_loss, best_weights, best_epoch, waiting = val_loss, np.asarray(weights).copy(), epoch, 0
         else:

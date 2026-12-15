@@ -86,6 +86,23 @@ class SavedResults(unittest.TestCase):
         app = run_page("Estimate", cleaned_data=read_upload(WORKBOOK.name, WORKBOOK.read_bytes()))
         self.assertFalse(app.exception)
 
+    def test_ethnicity_evidence_comes_from_the_result_files(self):
+        from craniolab import explorer
+        evidence = explorer.payload()["ethnicity"]
+        groups = pd.read_csv(RESULTS / "final_comparison" / "group_metrics.csv")
+        groups = groups[groups.Model == "Tuned QCNN"].set_index("Ethnicity")
+        tests = pd.read_csv(RESULTS / "final_comparison" / "group_tests.csv", index_col="Model")
+        self.assertAlmostEqual(evidence["p"], tests.loc["Tuned QCNN", "p value"])
+        self.assertEqual(sum(g["records"] for g in evidence["groups"]), 1042)
+        for group in evidence["groups"]:
+            self.assertAlmostEqual(group["acc"], groups.loc[group["name"], "Accuracy"])
+        template = (PROJECT / "craniolab" / "explorer.html").read_text()
+        self.assertIn("No significant difference between groups", template)
+
+    def test_estimate_page_marks_an_old_result(self):
+        template = (PROJECT / "craniolab" / "explorer.html").read_text()
+        self.assertIn("Values changed. Click Estimate sex to update the result.", template)
+
     def test_no_results_typed_into_page_code(self):
         typed = re.compile(r"""["'][^"'{}]*\b\d+(\.\d+)?\s?%[^"'{}]*["']""")
         for path in [PROJECT / "app.py", PROJECT / "craniolab" / "explorer.py",

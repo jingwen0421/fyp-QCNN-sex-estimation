@@ -171,8 +171,18 @@ main{padding:2px 2px 28px}
  .sl2{grid-template-columns:repeat(2,1fr) auto} .reset{grid-row:1/3;grid-column:3}
 }
 
-.msg{font-size:14px;border-radius:10px;margin-top:8px} .msg.err,.msg.warn{padding:9px 12px} .msg.err{background:#FDECEC;color:#9B1C1C} .msg.warn{background:#FFF4E5;color:#8A4B08}
+.msg{font-size:14px;border-radius:10px;margin-top:8px} .msg.err,.msg.warn,.msg.info{padding:9px 12px} .msg.info{background:var(--mint);color:var(--ink);font-weight:600}
+.eth{margin:0 0 20px} .eth .verdict{display:flex;gap:14px;align-items:center;background:var(--mint);border-radius:12px;padding:12px 16px;margin-bottom:14px}
+.eth .verdict b{font-size:20px;color:var(--ink)} .eth .verdict small{color:var(--muted);font-size:14px}
+.eth table{width:100%;border-collapse:collapse;font-size:15px} .eth th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.eth td{padding:9px 8px;border-bottom:1px solid var(--line)} .eth td.num{font-variant-numeric:tabular-nums}
+.eth .bar{position:relative;height:10px;width:140px;background:#EEF4F2;border-radius:6px;display:inline-block;vertical-align:middle;margin-left:10px}
+.eth .bar i{position:absolute;top:0;bottom:0;background:#9ED9CC;border-radius:6px} .eth .bar u{position:absolute;top:-3px;width:4px;height:16px;background:var(--teal);border-radius:2px}
+.eth .notes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px} .eth .notes div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14.5px;color:var(--ink)}
+@media (max-width:900px){.eth .notes{grid-template-columns:1fr} .eth .bar{display:none}}
+.result.stale,.acc.stale{opacity:.4;filter:grayscale(.7)} .result,.acc{transition:opacity .25s,filter .25s} .msg.err{background:#FDECEC;color:#9B1C1C} .msg.warn{background:#FFF4E5;color:#8A4B08}
 #records select{width:100%;height:42px;margin:0 0 8px}
+#eth,#age{flex:1;min-width:0;height:42px} #age{font-size:15px;padding:0 12px;border:1.5px solid #C9DED9;border-radius:10px;background:#fff;color:var(--ink);outline:none} #age:focus{border-color:var(--teal2);box-shadow:0 0 0 4px #14B8A633}
 
 @media (max-width:900px){
  .p1,.g3,.g3b,.two,.panel,.result{grid-template-columns:minmax(0,1fr)} .result .gauge{max-width:300px;margin:0 auto}
@@ -189,7 +199,8 @@ main{padding:2px 2px 28px}
  <div class="card"><div class="title"><span class="n">1</span>Enter four measurements</div>
   <div class="skull">__SKULL__</div><div id="records"></div><div id="inputs"></div><div class="msg" id="msg"></div>
   <div class="row"><select id="eth"><option value="">Ethnicity (optional)</option></select>
-  <button class="btn" id="go">Estimate sex</button></div></div>
+  <input id="age" type="number" min="0" max="120" step="1" placeholder="Age (optional)" title="Kept with the case details; the estimate uses the four measurements"></div>
+  <div class="row"><button class="btn" id="go">Estimate sex</button></div></div>
  <div>
   <div class="card result" id="result"><div class="gauge"><svg viewBox="0 0 300 170"><path d="M20 150A130 130 0 0 1 280 150" fill="none" stroke="#ffffff33" stroke-width="22" stroke-linecap="round"/>
    <path d="M20 150A130 130 0 0 1 150 20" fill="none" stroke="#F6C89F" stroke-width="22" stroke-linecap="round" opacity=".9"/><path d="M150 20A130 130 0 0 1 280 150" fill="none" stroke="#7FE0CC" stroke-width="22" stroke-linecap="round" opacity=".9"/>
@@ -217,7 +228,7 @@ main{padding:2px 2px 28px}
    <div class="panel" id="dbody"></div>
  </div></div>
  <div class="sub2" id="train"><div class="two">
-  <div class="card draw"><div class="title"><span class="n">↘</span>Learning curves <small>validation loss per epoch, 5 folds</small></div><div id="loss"></div>
+  <div class="card draw"><div class="title"><span class="n">↘</span>Learning curves <small>final QCNN · validation loss per epoch, 5 folds</small></div><div id="loss"></div>
    <div class="legend"><span><i style="background:var(--teal)"></i>one line per fold</span><span><i style="background:var(--fem)"></i>best epoch (weights kept)</span></div></div>
   <div class="card"><div class="title"><span class="n">⚙</span>Training set-up</div><div class="facts2" id="tfacts"></div>
    <div class="how3"><div><i>①</i><span>The model sees the training skulls in small batches and adjusts its <b>24 angles</b> to lower the loss (Adam optimiser).</span></div>
@@ -227,7 +238,7 @@ main{padding:2px 2px 28px}
   <div class="card"><div class="title"><span class="n">↗</span>From first QCNN to final QCNN <small><span class="seg" style="margin:0;padding:2px" id="stm"><a class="on" data-m="Macro F1">Macro F1</a><a data-m="Accuracy">Accuracy</a></span></small></div>
    <div class="stagebars" id="stagebars"></div><div class="sbl" id="stagelabels"></div></div>
   <div class="card"><div class="title"><span class="n">⚖</span>What each experiment changed <small>best gain in macro F1</small></div>
-   <div class="rule"><span class="rs">Try a setting</span><span class="ra">→</span><span class="rs">Gain &gt; noise<br><small>0.48 pts</small></span><span class="ra">→</span><span class="rs">Wins ≥ 2 of 3 runs</span><span class="ra">→</span><span class="rs ok">Keep ✓</span></div><div id="tunechart"></div></div></div></div>
+   <div class="rule"><span class="rs">Try a setting</span><span class="ra">→</span><span class="rs">Gain &gt; noise<br><small>0.48 pts</small></span><span class="ra">→</span><span class="rs">Wins ≥ 10<br><small>of 15 runs</small></span><span class="ra">→</span><span class="rs ok">Keep ✓</span></div><div id="tunechart"></div></div></div></div>
 </section>
 
 <!-- ================= PAGE 3 ================= -->
@@ -238,6 +249,7 @@ main{padding:2px 2px 28px}
   <div class="card"><div class="title"><span class="n">◍</span><span id="t2"></span><small>same model, three groups</small></div><div id="ethn"></div>
    <div class="legend"><span><i class="lg sh0"></i>Chinese</span><span><i class="lg sh1"></i>Indian</span><span><i class="lg sh2"></i>Malay</span><span>colour = model</span></div></div>
  </div>
+ <div class="card eth" id="ethcard"><div class="title"><span class="n">?</span>Does ethnicity affect the QCNN's result?</div><div id="ethbox"></div></div>
  <div class="g3b">
   <div class="card radar"><div class="title"><span class="n">✳</span>All metrics at once</div><div id="radar"></div>
    <div class="legend" id="radarlegend"></div></div>
@@ -277,7 +289,9 @@ let v=D.start.slice();try{const s=JSON.parse(localStorage.getItem('cranio_values
 const box=document.getElementById('inputs');
 D.names.forEach((nm,k)=>{box.insertAdjacentHTML('beforeend',`<label class="inp" data-m="${L[k]}"><b>${L[k]}</b><div class="nm">${nm}<small>usual ${D.range[k][0].toFixed(0)}–${D.range[k][1].toFixed(0)} mm · ${D.codes[k]}</small></div>
  <div class="fld"><input id="in${k}" type="number" step="0.01" value="${v[k].toFixed(2)}"><span>mm</span></div></label>`);});
-document.querySelectorAll('.inp input').forEach((el,k)=>el.oninput=()=>{v[k]=el.value===''?NaN:+el.value;document.getElementById('vout').dataset.rec='';});
+document.querySelectorAll('.inp input').forEach((el,k)=>el.oninput=()=>{v[k]=el.value===''?NaN:+el.value;document.getElementById('vout').dataset.rec='';markStale();});
+// A changed value leaves the old result on screen until the user estimates again, so mark it as out of date.
+function markStale(){document.getElementById('result').classList.add('stale');document.getElementById('acc').classList.add('stale');const m=document.getElementById('msg');m.className='msg info';m.textContent='Values changed. Click Estimate sex to update the result.';}
 const mark=(k,on)=>document.querySelectorAll(`[data-m="${k}"]`).forEach(e=>e.classList.toggle('on',on));
 document.querySelectorAll('.inp,.bdg,.dim').forEach(e=>{e.onmouseenter=()=>mark(e.dataset.m,true);e.onmouseleave=()=>mark(e.dataset.m,false);
  e.addEventListener('focusin',()=>mark(e.dataset.m,true));e.addEventListener('focusout',()=>mark(e.dataset.m,false));});
@@ -294,7 +308,7 @@ function estimate(){
  try{localStorage.setItem('cranio_values',JSON.stringify(v))}catch(e){} v2=null;
  v.forEach((x,k)=>document.querySelector(`#in${k}`).closest('.inp').classList.toggle('warn',x<D.range[k][0]||x>D.range[k][1]));
  const z=zscore(v),p=qcnnZ(z),male=p>=.5;
- document.getElementById('result').classList.toggle('fem',!male);
+ document.getElementById('result').classList.toggle('fem',!male);document.getElementById('result').classList.remove('stale');document.getElementById('acc').classList.remove('stale');
  document.getElementById('needle').style.transform=`rotate(${(p-.5)*180}deg)`;
  document.getElementById('verdict').textContent=male?'Male':'Female';
  document.getElementById('vout').textContent=`model output ${p.toFixed(2)} · threshold 0.50`;
@@ -431,7 +445,7 @@ function drawLoss(){const all=D.history.flatMap(h=>h.loss),P=svgPlot(620,330,[1,
   s+=`<path class="curve" d="M${pts}" fill="none" stroke="#0F766E" stroke-width="2.2" opacity="${.45+i*.1}" style="animation-delay:${i*.25}s"/>
   <circle cx="${P.x(best+1)}" cy="${P.y(h.loss[best])}" r="6" fill="#B45309" stroke="#fff" stroke-width="2" opacity="0"><animate attributeName="opacity" to="1" begin="${2+i*.25}s" dur=".3s" fill="freeze"/></circle>`});
  s+=`<text x="330" y="328" font-size="14" text-anchor="middle" fill="#17433F">epoch</text>`;
- document.getElementById('loss').innerHTML=`<svg viewBox="0 0 620 330" style="width:100%;height:340px">${s}</svg><p class="sub" style="margin:4px 0 0">Curves from the cross-validated QCNN of notebook 15; the final model (notebook 27) stopped at epoch ${D.train.best}.</p>`;
+ document.getElementById('loss').innerHTML=`<svg viewBox="0 0 620 330" style="width:100%;height:340px">${s}</svg><p class="sub" style="margin:4px 0 0">Curves from the final QCNN on the 5 folds of the first cross-validation repeat (notebook 29); the app's model (notebook 27) stopped at epoch ${D.train.best}.</p>`;
  document.getElementById('tfacts').innerHTML=[[D.train.params,'trainable parameters'],[D.train.lr,'learning rate (Adam)'],[D.train.batch,'skulls per batch'],[D.train.patience,'epochs of patience'],[D.train.fit,'skulls to train on'],[D.train.stop,'skulls to decide when to stop']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}
 function drawStages(metric){const lo=.6,hi=.8;
  document.getElementById('stagebars').innerHTML=D.stages.map((s,i)=>`<div class="sb ${i==2?'last':''}"><b>${(s[metric]*100).toFixed(1)}%</b><div class="bar" style="height:0"></div></div>`).join('');
@@ -443,7 +457,7 @@ function drawTune(){const groups=[...new Set(D.tuning.map(t=>t.group))],lo=-.01,
   return`<div class="tr" style="animation-delay:${i*.07}s"><div><b>${g}</b><small>${rows.length} setting${rows.length>1?'s':''} tried</small></div>
   <div class="tt"><div class="tn" style="left:${X(-.0048)}%;width:${X(.0048)-X(-.0048)}%"></div><div class="t0" style="left:${X(0)}%"></div>
    <div class="tb ${kept?'k':''}" style="left:${X(Math.min(0,best.diff))}%;--w:${Math.abs(X(best.diff)-X(0))}%"></div></div>
-  <span class="pill ${kept?'k':''}">${kept?'✓ kept: '+kept.change:(best.diff>.0048?'✗ failed 2-of-3':'✗ no real gain')}</span></div>`}).join('')+
+  <span class="pill ${kept?'k':''}">${kept?'✓ kept: '+kept.change:(best.diff>.0048?'✗ won < 10 of 15':'✗ no real gain')}</span></div>`}).join('')+
   `<div class="tax"><span style="left:${X(-.01)}%">−1</span><span style="left:${X(0)}%">0</span><span style="left:${X(.01)}%">+1 pt</span></div>
    <div class="legend"><span><i style="background:#DCEFEA;border-radius:2px"></i>noise band ±0.48 pts</span><span>bar = best setting in that experiment</span></div>`}
 
@@ -500,6 +514,17 @@ if(D.records.length){const r=document.getElementById('records');
  r.innerHTML=`<select id="rec"><option value="">Load a record from your uploaded file…</option>${D.records.map((x,i)=>`<option value="${i}">${x.label}</option>`).join('')}</select>`;
  document.getElementById('rec').onchange=e=>{const x=D.records[+e.target.value];if(!x)return;v=x.values.slice();
   v.forEach((y,k)=>document.getElementById('in'+k).value=y.toFixed(2));document.getElementById('vout').dataset.rec=x.sex||'';estimate()}}
+/* ---------- ethnicity evidence (notebooks 26 and 28) ---------- */
+(function(){const E=D.ethnicity,pc=x=>(x*100).toFixed(1)+'%',lo=.6,hi=.9,X=x=>((x-lo)/(hi-lo)*100).toFixed(1)+'%';
+ const sig=E.p<.05,drops=E.groups.map(g=>(g.acc-g.unseen)*100);
+ document.getElementById('ethbox').innerHTML=`<div class="verdict"><b>${sig?'Yes: accuracy differs between groups':'No significant difference between groups'}</b>
+  <small>chi-square test, p = ${E.p.toFixed(2)} · a real difference would need p below 0.05</small></div>
+ <table><tr><th>Ethnicity</th><th>Records (female / male)</th><th>Accuracy (95% range)</th><th>Female recall</th><th>Male recall</th><th>Accuracy if this group was left out of training</th></tr>
+ ${E.groups.map(g=>`<tr><td><b>${g.name}</b></td><td class="num">${g.records} (${g.female} / ${g.male})</td>
+  <td class="num">${pc(g.acc)} (${(g.low*100).toFixed(1)}–${(g.high*100).toFixed(1)})<span class="bar"><i style="left:${X(g.low)};right:calc(100% - ${X(g.high)})"></i><u style="left:calc(${X(g.acc)} - 2px)"></u></span></td>
+  <td class="num">${pc(g.frec)}</td><td class="num">${pc(g.mrec)}</td><td class="num">${pc(g.unseen)}</td></tr>`).join('')}</table>
+ <div class="notes"><div><b>Works on an unseen group.</b> Trained without one group, the QCNN loses only ${Math.min(...drops).toFixed(1)}–${Math.max(...drops).toFixed(1)} points of accuracy on it.</div>
+  <div><b>Ethnicity is not needed.</b> It is not a model input. Giving it to the QCNN changed macro F1 from ${pc(E.without)} to ${pc(E.with)}, so a skull can be estimated without knowing it.</div></div>`;})();
 // the in-browser QCNN must give the same output as the saved PennyLane model
 const bad=D.check.filter(c=>Math.abs(qcnn(c.values)-c.p)>1e-6);
 if(bad.length)document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="msg err">The in-browser model does not match the saved model. Do not use these results.</div>');

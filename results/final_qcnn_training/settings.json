@@ -1,0 +1,17 @@
+{
+  "dataset_sha256": "0d1f93059416cf3c763fc52d9f1492044db4811b1de1cd0b4f71fbaec351adbc",
+  "model": "Tuned QCNN",
+  "changes": {
+    "inputs": 4
+  },
+  "threshold": 0.5,
+  "folds_from": "notebook 23",
+  "fold_seeds": [
+    101,
+    102,
+    103
+  ],
+  "folds": 5,
+  "curves_shown_in_app": "repeat 0 (fold seed 101)",
+  "test_predictions_match_notebook_23": true
+}

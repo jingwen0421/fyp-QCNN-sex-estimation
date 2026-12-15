@@ -29,7 +29,9 @@ EXPERIMENTS = {  # tuning notebooks, in the order they ran, and the column namin
 }
 FILES = ["final_comparison/summary.csv", "final_comparison/model_info.csv", "final_comparison/test_predictions.csv",
          "final_qcnn/weights.npy", "final_qcnn/settings.json", "final_qcnn/input_summary.csv",
-         "baseline_cross_validation/summary.csv", "qcnn_improved/validation_history.csv",
+         "baseline_cross_validation/summary.csv", "final_qcnn_training/loss_history.csv",
+         "final_comparison/group_metrics.csv", "final_comparison/group_tests.csv",
+         "ethnicity_analysis/unseen_ethnicity.csv", "ethnicity_analysis/ethnicity_as_input.csv",
          *[f"{folder}/decisions.csv" for folder in EXPERIMENTS]]
 
 # Gray's Anatomy (1918), Fig. 190 "The skull from the front", H. V. Carter. Public domain,
@@ -117,7 +119,25 @@ def _payload(stamps):
             tuning.append({"group": group, "change": str(row[column]), "diff": float(row["Difference"]),
                            "kept": bool(row["Passes rule"])})
 
-    history = results.table("qcnn_improved", "validation_history.csv")
+    # Does ethnicity affect the final QCNN? Notebooks 26 and 28.
+    groups = results.table("final_comparison", "group_metrics.csv")
+    groups = groups[groups.Model == final]
+    tests = results.table("final_comparison", "group_tests.csv", index_col="Model")
+    unseen = results.table("ethnicity_analysis", "unseen_ethnicity.csv", index_col="Ethnicity")
+    as_input = results.table("ethnicity_analysis", "ethnicity_as_input.csv", index_col="Model")
+    with_ethnicity = as_input[as_input["Uses ethnicity"] & as_input.index.str.contains("QCNN")]
+    ethnicity = {
+        "groups": [{"name": r.Ethnicity, "records": int(r.Records), "female": int(r["Female records"]),
+                    "male": int(r["Male records"]), "acc": float(r.Accuracy), "low": float(r["Accuracy low"]),
+                    "high": float(r["Accuracy high"]), "frec": float(r["Female recall"]), "mrec": float(r["Male recall"]),
+                    "unseen": float(unseen.loc[r.Ethnicity, "Unseen accuracy"])} for _, r in groups.iterrows()],
+        "p": float(tests.loc[final, "p value"]),
+        "without": float(as_input.loc[final, "Macro F1"]),
+        "with": float(with_ethnicity["Macro F1"].iloc[0]), "with_name": with_ethnicity.index[0],
+    }
+
+    history = results.table("final_qcnn_training", "loss_history.csv")  # notebook 29, the final QCNN
+    history = history[history.Repeat == 0]  # one line per fold of the first repeat
     config = settings["config"]
     # A few skulls whose saved-model output the page must reproduce exactly
     check_rows = measured[np.linspace(0, len(measured) - 1, 6).astype(int)]
@@ -133,7 +153,7 @@ def _payload(stamps):
         "start": [round(float(ranges.loc[n, "Male average"]), 2) for n in inputs],  # first values shown
         "X": np.round(measured, 2).tolist(), "y": np.asarray(data.y).astype(int).tolist(),
         "calib": [[float(r["mean"]), int(r["size"])] for _, r in calib.iterrows()],
-        "metrics": METRICS, "models": models, "stages": stages, "tuning": tuning,
+        "metrics": METRICS, "models": models, "ethnicity": ethnicity, "stages": stages, "tuning": tuning,
         "history": [{"fold": int(f), "loss": t["Validation loss"].round(4).tolist()} for f, t in history.groupby("Fold")],
         "train": {"lr": config["learning_rate"], "batch": config["batch_size"], "epochs": config["max_epochs"],
                   "patience": config["patience"], "best": settings["best_epoch"], "fit": settings["fitting_records"],

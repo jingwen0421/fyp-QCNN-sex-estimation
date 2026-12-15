@@ -1,0 +1,7 @@
+,Mean of 15 folds
+Training accuracy,0.7772109454254909
+Validation accuracy,0.7726907630522089
+Test accuracy,0.7744463869463869
+Training macro F1,0.7717683956955135
+Validation macro F1,0.7679468498946884
+Test macro F1,0.7687923661446027
