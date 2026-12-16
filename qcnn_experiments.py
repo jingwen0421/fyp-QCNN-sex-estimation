@@ -16,6 +16,8 @@ from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
 BASE = {
     "inputs": 8,                  # 8, 6 (left and right kept, averages removed) or 4 (averages kept)
+    "extra_inputs": 0,            # extra measurements in columns 8 onwards (notebook 30), one more qubit each
+    "columns": None,              # explicit input columns, in qubit order (notebook 32); overrides inputs and extra_inputs
     "order": "original",          # "original", "alternate" or "random" + a seed number
     "scaling": "standard", "layers": 2, "learning_rate": 0.01, "batch_size": 32,
     "max_epochs": 100, "patience": 10, "seed": 42,
@@ -56,6 +58,12 @@ class GroupScaler:
 def select_inputs(X, config):
     """Columns: width average, R, L, height average, R, L, nasal width, nasal height."""
     columns = {8: list(range(8)), 6: [1, 2, 4, 5, 6, 7], 4: [0, 3, 6, 7]}[config["inputs"]]
+    extra = config.get("extra_inputs", 0)
+    if (extra or config.get("columns") is not None) and config["ethnicity"] != "none":
+        raise ValueError("Extra or explicit inputs are not combined with ethnicity settings.")
+    columns = columns + list(range(8, 8 + extra))
+    if config.get("columns") is not None:
+        columns = list(config["columns"])
     n = len(columns)
     if config["order"] == "alternate":  # spread the nasal pair among the orbital measurements
         nasal, orbital = columns[-2:], columns[:-2]
@@ -68,17 +76,18 @@ def select_inputs(X, config):
 
 
 def build_model(config):
-    n, layers = config["inputs"], config["layers"]
+    n = len(config["columns"]) if config.get("columns") is not None else config["inputs"] + config.get("extra_inputs", 0)
+    layers = config["layers"]
     pairs = [(i, i + 1) for i in range(0, n - 1, 2)] + [(i, i + 1) for i in range(1, n - 1, 2)]
     if config["connections"] == "ring":
         pairs.append((n - 1, 0))
     trainable_gate = config["entangler"] in ("CRZ", "IsingZZ")
     block = 6 + trainable_gate
     copies = 1 if config["shared"] else len(pairs)
-    pool_pairs = [(i, i + 1) for i in range(0, n, 2)]
+    pool_pairs = [(i, i + 1) for i in range(0, n - 1, 2)]  # with an odd count the last qubit is not pooled
     per_pool = {"CRY": 1, "CRXCRZ": 2, "none": 0}[config["pooling"]]
     stages = [pool_pairs] if per_pool else []
-    wires = list(range(1, n, 2))
+    wires = list(range(1, n, 2)) + ([n - 1] if n % 2 else [])  # an unpooled last qubit is read out directly
     if config["readout_wires"] == "one":
         while len(wires) > 1:
             stages.append([(wires[i], wires[i + 1]) for i in range(0, len(wires) - 1, 2)])

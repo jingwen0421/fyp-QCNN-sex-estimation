@@ -1,0 +1,13 @@
+Run,QCNN against,Mean difference,QCNN higher in,Folds,W,p value,Result
+Original dataset (notebook 28),CNN,0.003140742265752605,7,15,42.0,0.5097974849608639,No significant difference
+Original dataset (notebook 28),Logistic regression,0.006746469580358353,10,15,32.0,0.12054443359375,No significant difference
+Original dataset (notebook 28),XGBoost,0.017303953782990752,12,15,16.0,0.01025390625,Different
+Original dataset (notebook 28),MLP,0.06173643511927597,15,15,0.0,6.103515625e-05,Different
+A. Four inputs,CNN,0.004885443339921965,10,15,25.0,0.15195618574341047,No significant difference
+A. Four inputs,Logistic regression,0.002783300437694406,10,15,45.0,0.42120361328125,No significant difference
+A. Four inputs,XGBoost,0.015480257879507553,13,15,10.0,0.00262451171875,Different
+A. Four inputs,MLP,0.054581151035062225,14,15,1.0,0.0001220703125,Different
+B. Four inputs + circumferences,CNN,-0.006735586789157081,4,15,18.0,0.01507568359375,Different
+B. Four inputs + circumferences,Logistic regression,-0.008381583626272468,1,15,13.0,0.013150364234284666,Different
+B. Four inputs + circumferences,XGBoost,0.002802231535989049,10,15,49.0,0.5614013671875,No significant difference
+B. Four inputs + circumferences,MLP,0.026694653090849507,14,15,3.0,0.00030517578125,Different

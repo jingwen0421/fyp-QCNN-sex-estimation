@@ -1,0 +1,21 @@
+Grouping,Run,Model,Chi-square,Degrees of freedom,p value,Largest gap,Result
+Ethnicity,A. Four inputs,CNN,0.6366677168486554,2,0.7273599126394368,0.0242431134287463,No significant difference
+Ethnicity,A. Four inputs,Logistic regression,0.6923197602111811,2,0.7073993789774673,0.01917734782396807,No significant difference
+Ethnicity,A. Four inputs,MLP,0.6691937766691781,2,0.7156265056085591,0.03347033372863095,No significant difference
+Ethnicity,A. Four inputs,QCNN,0.9186470215965433,2,0.6317108465584964,0.02197630225799241,No significant difference
+Ethnicity,A. Four inputs,XGBoost,2.4444197784785433,2,0.2945784613188454,0.03050289433641451,No significant difference
+Ethnicity,B. Four inputs + circumferences,CNN,7.4984635987522745,2,0.02353581914411433,0.059087860496311206,Differs by group
+Ethnicity,B. Four inputs + circumferences,Logistic regression,0.6874830275678773,2,0.7091122000912067,0.026033981667784478,No significant difference
+Ethnicity,B. Four inputs + circumferences,MLP,1.3159655645620276,2,0.5178949884464423,0.028448468589313602,No significant difference
+Ethnicity,B. Four inputs + circumferences,QCNN,3.7838908298868343,2,0.15077819717279164,0.047194276771741484,No significant difference
+Ethnicity,B. Four inputs + circumferences,XGBoost,2.9823562259131644,2,0.22510729743549052,0.0455846188240554,No significant difference
+Age group,A. Four inputs,CNN,1.9899810825341355,5,0.8505296019178548,0.04628785848298045,No significant difference
+Age group,A. Four inputs,Logistic regression,1.8600929924878027,5,0.8681453267252857,0.05028317152103556,No significant difference
+Age group,A. Four inputs,MLP,2.932528467146887,5,0.7103872887321371,0.054676770068671554,No significant difference
+Age group,A. Four inputs,QCNN,2.1963798268318815,5,0.8213587083699231,0.04974346830846954,No significant difference
+Age group,A. Four inputs,XGBoost,0.8693890363418404,5,0.9723980377318211,0.015770779067013962,No significant difference
+Age group,B. Four inputs + circumferences,CNN,4.892551745662916,5,0.4291336935012716,0.06511611365980297,No significant difference
+Age group,B. Four inputs + circumferences,Logistic regression,5.279202954814215,5,0.38276450715477717,0.07320672854653432,No significant difference
+Age group,B. Four inputs + circumferences,MLP,5.111839626487285,5,0.40238428795131953,0.0727799708382233,No significant difference
+Age group,B. Four inputs + circumferences,QCNN,3.3550031244923177,5,0.645431827428149,0.06571947272870782,No significant difference
+Age group,B. Four inputs + circumferences,XGBoost,6.366009716056205,5,0.27221540861584564,0.0787039229615597,No significant difference

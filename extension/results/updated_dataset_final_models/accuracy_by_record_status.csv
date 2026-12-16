@@ -1,0 +1,7 @@
+Run,Status,Records,Accuracy
+A. Four inputs,Added,93,0.7455197132616488
+A. Four inputs,Corrected,48,0.8472222222222222
+A. Four inputs,Unchanged,994,0.7696177062374245
+B. Four inputs + circumferences,Added,93,0.7849462365591398
+B. Four inputs + circumferences,Corrected,48,0.9027777777777778
+B. Four inputs + circumferences,Unchanged,994,0.8259557344064387

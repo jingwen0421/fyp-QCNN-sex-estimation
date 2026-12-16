@@ -1,0 +1,31 @@
+{
+  "dataset_sha256": "7ddc1a44820eacae9f4843d9727dedf3b3572b431017f22cc5fb7424fe0ff729",
+  "start_inputs": [
+    "Orbital width",
+    "Orbital height",
+    "Nasal width",
+    "Nasal height",
+    "Orbital circumference",
+    "Nasal circumference"
+  ],
+  "chosen_inputs": [
+    "Orbital width",
+    "Orbital height",
+    "Nasal width",
+    "Nasal height",
+    "Orbital circumference",
+    "Nasal circumference"
+  ],
+  "removed_in_order": [],
+  "qcnn_settings": {
+    "learning_rate": 0.02
+  },
+  "noise": 0.003287035368391919,
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "decision_rule": "remove if mean macro F1 gain > noise and better in at least 10 of 15 runs",
+  "validation_splits": "as notebook 31; test folds unused for the choice"
+}

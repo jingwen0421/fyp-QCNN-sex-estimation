@@ -1,0 +1,88 @@
+{
+  "dataset_sha256": "7ddc1a44820eacae9f4843d9727dedf3b3572b431017f22cc5fb7424fe0ff729",
+  "six_inputs": [
+    "Ec-Dc Orbital Width",
+    "UMo-Lmo Orbital Height",
+    "RAI-LAI Nasal Width",
+    "Rh-Ns Nasal Height",
+    "Orbital Cf Orbital Circumference",
+    "Piriform Aperture Cf Nasal Circumference"
+  ],
+  "four_inputs": [
+    "Ec-Dc Orbital Width",
+    "UMo-Lmo Orbital Height",
+    "RAI-LAI Nasal Width",
+    "Rh-Ns Nasal Height"
+  ],
+  "noise_six_inputs": 0.003287035368391919,
+  "noise_four_inputs": 0.004796766821087323,
+  "noise_seeds": [
+    42,
+    123,
+    2026,
+    7,
+    99
+  ],
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "validation_splits": "inner validation splits of a grouped 5-fold split with seed 42; test folds unused",
+  "decision_rule": "adopt if mean macro F1 gain > noise and better in at least two thirds of runs",
+  "qcnn_start": {
+    "inputs": 4,
+    "extra_inputs": 2
+  },
+  "qcnn_adopted": {
+    "inputs": 4,
+    "extra_inputs": 2,
+    "learning_rate": 0.02
+  },
+  "classical_adopted_six_inputs": {
+    "Logistic regression": {
+      "C": 1.0
+    },
+    "MLP": {
+      "hidden": [
+        16
+      ],
+      "alpha": 0.0001
+    },
+    "XGBoost": {
+      "n_estimators": 100,
+      "max_depth": 3,
+      "learning_rate": 0.1
+    },
+    "CNN": {
+      "filters": 16,
+      "dense": 16
+    }
+  },
+  "classical_adopted_four_inputs": {
+    "Logistic regression": {
+      "C": 1.0
+    },
+    "MLP": {
+      "hidden": [
+        32
+      ],
+      "alpha": 0.0001
+    },
+    "XGBoost": {
+      "n_estimators": 100,
+      "max_depth": 3,
+      "learning_rate": 0.05
+    },
+    "CNN": {
+      "filters": 8,
+      "dense": 8
+    }
+  },
+  "test_fold_seeds": [
+    101,
+    102,
+    103
+  ],
+  "threshold": 0.5
+}

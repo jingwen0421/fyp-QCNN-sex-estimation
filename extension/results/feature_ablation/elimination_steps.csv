@@ -1,0 +1,7 @@
+Step,Inputs before,Removed,QCNN macro F1,QCNN change,QCNN wins,Runs,Passes rule,Logistic regression change,Logistic regression wins,Columns
+1,6,Nasal width,0.8181338443778743,-0.007853125104183472,5,15,False,5.9260817729134276e-05,1,"Orbital width, Orbital height, Nasal height, Orbital circumference, Nasal circumference"
+1,6,Nasal circumference,0.8159897087448675,-0.009997260737190391,3,15,False,-0.012871422328084803,2,"Orbital width, Orbital height, Nasal width, Nasal height, Orbital circumference"
+1,6,Orbital width,0.8098823884601793,-0.016104581021878416,4,15,False,-0.008086466039641648,2,"Orbital height, Nasal width, Nasal height, Orbital circumference, Nasal circumference"
+1,6,Orbital height,0.8022048762135687,-0.02378209326848934,1,15,False,-0.0135846264716589,1,"Orbital width, Nasal width, Nasal height, Orbital circumference, Nasal circumference"
+1,6,Nasal height,0.785400312881029,-0.04058665660102878,0,15,False,-0.01982646254733904,1,"Orbital width, Orbital height, Nasal width, Orbital circumference, Nasal circumference"
+1,6,Orbital circumference,0.7633595063464048,-0.06262746313565298,0,15,False,-0.07132193903269066,0,"Orbital width, Orbital height, Nasal width, Nasal height, Nasal circumference"

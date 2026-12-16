@@ -68,6 +68,32 @@ def load_dataset(path=WORKBOOK, expected=None):
     return Dataset(table, measurements, y.astype(int).to_numpy(), ethnicity, groups, sha256)
 
 
+# The updated workbook from the collaborators (16 Dec 2026): 93 more records, 48 corrected, and new measurements.
+# It is loaded separately so the original results and the app stay tied to the original workbook.
+UPDATED_WORKBOOK = PROJECT.parent / "Orbital_Nasal_Craniofacial_Updated_Objective1_2026-12-16.xlsx"
+UPDATED_SHA256 = "7ddc1a44820eacae9f4843d9727dedf3b3572b431017f22cc5fb7424fe0ff729"
+CIRCUMFERENCES = ["Orbital Cf Orbital Circumference", "Piriform Aperture Cf Nasal Circumference"]
+
+
+def load_updated_dataset(path=UPDATED_WORKBOOK):
+    """The updated workbook. measurements holds the eight FEATURES (same names as before) and then CIRCUMFERENCES."""
+    sha256 = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    if sha256 != UPDATED_SHA256:
+        raise ValueError("The updated workbook is not the checked version of 16 Dec 2026. Check the data first.")
+    table = pd.read_excel(path, sheet_name="Raw Data", engine="calamine")
+    table.columns = table.columns.str.replace(r"\s+", " ", regex=True).str.strip()
+    table = table.rename(columns={"Rh-Ns Nasal Apperture Height": "Rh-Ns Nasal Height"})
+
+    columns = FEATURES + CIRCUMFERENCES
+    measurements = table[columns].apply(pd.to_numeric, errors="raise")
+    y = table["Gender"].astype("string").str.strip().map(LABELS)
+    if y.isna().any() or not np.isfinite(measurements.to_numpy(dtype=float)).all():
+        raise ValueError("Every record needs a sex label and numeric measurements.")
+    ethnicity = table["Ethnicity"].astype("string").str.strip().str.upper().astype(str).to_numpy()
+    groups = measurements.groupby(columns, sort=False, dropna=False).ngroup().to_numpy()
+    return Dataset(table, measurements, y.astype(int).to_numpy(), ethnicity, groups, sha256)
+
+
 def first_inner_fold(rows, labels, groups, seed=42):
     """Split training rows into fitting and validation rows: the first fold of a grouped 5-fold split."""
     inner = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=seed)

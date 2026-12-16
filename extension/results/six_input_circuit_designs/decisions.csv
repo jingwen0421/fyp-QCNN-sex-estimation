@@ -1,0 +1,11 @@
+Design,Parameters,Macro F1,Gain,Wins,Runs,Passes rule,Config
+pooling = none,28,0.8319871327793761,0.006000163297318228,9,15,False,"{""extra_inputs"": 2, ""inputs"": 4, ""learning_rate"": 0.02, ""pooling"": ""none""}"
+pooling = CRXCRZ,30,0.8255555849964582,-0.0004313844855996655,9,15,False,"{""extra_inputs"": 2, ""inputs"": 4, ""learning_rate"": 0.02, ""pooling"": ""CRXCRZ""}"
+shared = False,77,0.8241447585989509,-0.0018422108831070093,6,15,False,"{""extra_inputs"": 2, ""inputs"": 4, ""learning_rate"": 0.02, ""shared"": false}"
+entangler = CRZ,31,0.8218963059637439,-0.004090663518313894,6,15,False,"{""entangler"": ""CRZ"", ""extra_inputs"": 2, ""inputs"": 4, ""learning_rate"": 0.02}"
+entangler = IsingZZ,31,0.8210112950271127,-0.004975674454945208,5,15,False,"{""entangler"": ""IsingZZ"", ""extra_inputs"": 2, ""inputs"": 4, ""learning_rate"": 0.02}"
+entangler = CZ,29,0.8183670741642189,-0.0076198953178389615,5,15,False,"{""entangler"": ""CZ"", ""extra_inputs"": 2, ""inputs"": 4, ""learning_rate"": 0.02}"
+readout_wires = one,29,0.8162244678962484,-0.009762501585809491,2,15,False,"{""extra_inputs"": 2, ""inputs"": 4, ""learning_rate"": 0.02, ""readout_wires"": ""one""}"
+encoding = RX,29,0.8153923541294232,-0.010594615352634602,4,15,False,"{""encoding"": ""RX"", ""extra_inputs"": 2, ""inputs"": 4, ""learning_rate"": 0.02}"
+connections = ring,29,0.8114668154434646,-0.01452015403859328,2,15,False,"{""connections"": ""ring"", ""extra_inputs"": 2, ""inputs"": 4, ""learning_rate"": 0.02}"
+encoding = RYRZ,29,0.8112879791807999,-0.014698990301258156,4,15,False,"{""encoding"": ""RYRZ"", ""extra_inputs"": 2, ""inputs"": 4, ""learning_rate"": 0.02}"

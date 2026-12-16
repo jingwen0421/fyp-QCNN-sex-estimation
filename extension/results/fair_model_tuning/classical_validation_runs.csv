@@ -1,0 +1,251 @@
+Model,Config,Run,Macro F1
+Logistic regression,{},B. Four inputs + circumferences,0.8120748299319729
+Logistic regression,{},B. Four inputs + circumferences,0.8380733241294678
+Logistic regression,{},B. Four inputs + circumferences,0.8560301813313862
+Logistic regression,{},B. Four inputs + circumferences,0.8086580086580086
+Logistic regression,{},B. Four inputs + circumferences,0.8117317755871973
+Logistic regression,"{""C"": 0.01}",B. Four inputs + circumferences,0.7822365393465256
+Logistic regression,"{""C"": 0.01}",B. Four inputs + circumferences,0.7868589743589743
+Logistic regression,"{""C"": 0.01}",B. Four inputs + circumferences,0.8341836734693877
+Logistic regression,"{""C"": 0.01}",B. Four inputs + circumferences,0.7636363636363637
+Logistic regression,"{""C"": 0.01}",B. Four inputs + circumferences,0.7769607843137255
+Logistic regression,"{""C"": 0.1}",B. Four inputs + circumferences,0.8059996954469316
+Logistic regression,"{""C"": 0.1}",B. Four inputs + circumferences,0.832247757158658
+Logistic regression,"{""C"": 0.1}",B. Four inputs + circumferences,0.8454821103699212
+Logistic regression,"{""C"": 0.1}",B. Four inputs + circumferences,0.7801319579964687
+Logistic regression,"{""C"": 0.1}",B. Four inputs + circumferences,0.8010204081632653
+Logistic regression,"{""C"": 10.0}",B. Four inputs + circumferences,0.8120748299319729
+Logistic regression,"{""C"": 10.0}",B. Four inputs + circumferences,0.8263946582971784
+Logistic regression,"{""C"": 10.0}",B. Four inputs + circumferences,0.8503426222019186
+Logistic regression,"{""C"": 10.0}",B. Four inputs + circumferences,0.8086580086580086
+Logistic regression,"{""C"": 10.0}",B. Four inputs + circumferences,0.8063770935286787
+Logistic regression,"{""C"": 100.0}",B. Four inputs + circumferences,0.8120748299319729
+Logistic regression,"{""C"": 100.0}",B. Four inputs + circumferences,0.8263946582971784
+Logistic regression,"{""C"": 100.0}",B. Four inputs + circumferences,0.8503426222019186
+Logistic regression,"{""C"": 100.0}",B. Four inputs + circumferences,0.8086580086580086
+Logistic regression,"{""C"": 100.0}",B. Four inputs + circumferences,0.8063770935286787
+MLP,{},B. Four inputs + circumferences,0.7735700197238659
+MLP,{},B. Four inputs + circumferences,0.7822365393465256
+MLP,{},B. Four inputs + circumferences,0.7997799779977998
+MLP,{},B. Four inputs + circumferences,0.7808921129803983
+MLP,{},B. Four inputs + circumferences,0.7895825727151029
+MLP,"{""hidden"": [16]}",B. Four inputs + circumferences,0.8117317755871973
+MLP,"{""hidden"": [16]}",B. Four inputs + circumferences,0.8438725490196078
+MLP,"{""hidden"": [16]}",B. Four inputs + circumferences,0.850887573964497
+MLP,"{""hidden"": [16]}",B. Four inputs + circumferences,0.7980769230769231
+MLP,"{""hidden"": [16]}",B. Four inputs + circumferences,0.844955579895339
+MLP,"{""hidden"": [32]}",B. Four inputs + circumferences,0.8109033125534775
+MLP,"{""hidden"": [32]}",B. Four inputs + circumferences,0.8258373205741627
+MLP,"{""hidden"": [32]}",B. Four inputs + circumferences,0.8287968441814595
+MLP,"{""hidden"": [32]}",B. Four inputs + circumferences,0.8026825264070874
+MLP,"{""hidden"": [32]}",B. Four inputs + circumferences,0.8335365853658536
+MLP,"{""hidden"": [64]}",B. Four inputs + circumferences,0.8385093167701863
+MLP,"{""hidden"": [64]}",B. Four inputs + circumferences,0.8263946582971784
+MLP,"{""hidden"": [64]}",B. Four inputs + circumferences,0.8174412596127543
+MLP,"{""hidden"": [64]}",B. Four inputs + circumferences,0.8092948717948718
+MLP,"{""hidden"": [64]}",B. Four inputs + circumferences,0.7949139637581848
+MLP,"{""hidden"": [32, 16]}",B. Four inputs + circumferences,0.788656643442122
+MLP,"{""hidden"": [32, 16]}",B. Four inputs + circumferences,0.7914072422017779
+MLP,"{""hidden"": [32, 16]}",B. Four inputs + circumferences,0.8063770935286787
+MLP,"{""hidden"": [32, 16]}",B. Four inputs + circumferences,0.7636363636363637
+MLP,"{""hidden"": [32, 16]}",B. Four inputs + circumferences,0.7944632664896376
+MLP,"{""alpha"": 0.01}",B. Four inputs + circumferences,0.7908045977011495
+MLP,"{""alpha"": 0.01}",B. Four inputs + circumferences,0.8045712532597025
+MLP,"{""alpha"": 0.01}",B. Four inputs + circumferences,0.8269059671728793
+MLP,"{""alpha"": 0.01}",B. Four inputs + circumferences,0.7868589743589743
+MLP,"{""alpha"": 0.01}",B. Four inputs + circumferences,0.7552866397750886
+MLP,"{""alpha"": 0.01, ""hidden"": [32, 16]}",B. Four inputs + circumferences,0.7514792899408285
+MLP,"{""alpha"": 0.01, ""hidden"": [32, 16]}",B. Four inputs + circumferences,0.7591925905412473
+MLP,"{""alpha"": 0.01, ""hidden"": [32, 16]}",B. Four inputs + circumferences,0.8006571741511501
+MLP,"{""alpha"": 0.01, ""hidden"": [32, 16]}",B. Four inputs + circumferences,0.7696558110819571
+MLP,"{""alpha"": 0.01, ""hidden"": [32, 16]}",B. Four inputs + circumferences,0.7953129274446031
+XGBoost,{},B. Four inputs + circumferences,0.7974025974025974
+XGBoost,{},B. Four inputs + circumferences,0.8446341463414634
+XGBoost,{},B. Four inputs + circumferences,0.8621337454170832
+XGBoost,{},B. Four inputs + circumferences,0.7853773584905661
+XGBoost,{},B. Four inputs + circumferences,0.8281711588244252
+XGBoost,"{""max_depth"": 2}",B. Four inputs + circumferences,0.8146010186757215
+XGBoost,"{""max_depth"": 2}",B. Four inputs + circumferences,0.8331499816648331
+XGBoost,"{""max_depth"": 2}",B. Four inputs + circumferences,0.8395695917809052
+XGBoost,"{""max_depth"": 2}",B. Four inputs + circumferences,0.7815932797932245
+XGBoost,"{""max_depth"": 2}",B. Four inputs + circumferences,0.8228063770232446
+XGBoost,"{""max_depth"": 4}",B. Four inputs + circumferences,0.8157386102162909
+XGBoost,"{""max_depth"": 4}",B. Four inputs + circumferences,0.8553966507761888
+XGBoost,"{""max_depth"": 4}",B. Four inputs + circumferences,0.8281711588244252
+XGBoost,"{""max_depth"": 4}",B. Four inputs + circumferences,0.7483976373004901
+XGBoost,"{""max_depth"": 4}",B. Four inputs + circumferences,0.8113414634146341
+XGBoost,"{""learning_rate"": 0.05}",B. Four inputs + circumferences,0.7868589743589743
+XGBoost,"{""learning_rate"": 0.05}",B. Four inputs + circumferences,0.8277935475994262
+XGBoost,"{""learning_rate"": 0.05}",B. Four inputs + circumferences,0.8281711588244252
+XGBoost,"{""learning_rate"": 0.05}",B. Four inputs + circumferences,0.7974025974025974
+XGBoost,"{""learning_rate"": 0.05}",B. Four inputs + circumferences,0.8281711588244252
+XGBoost,"{""learning_rate"": 0.05, ""n_estimators"": 300}",B. Four inputs + circumferences,0.8092948717948718
+XGBoost,"{""learning_rate"": 0.05, ""n_estimators"": 300}",B. Four inputs + circumferences,0.8331499816648331
+XGBoost,"{""learning_rate"": 0.05, ""n_estimators"": 300}",B. Four inputs + circumferences,0.8511044450504499
+XGBoost,"{""learning_rate"": 0.05, ""n_estimators"": 300}",B. Four inputs + circumferences,0.7861471861471861
+XGBoost,"{""learning_rate"": 0.05, ""n_estimators"": 300}",B. Four inputs + circumferences,0.8170854271356784
+XGBoost,"{""max_depth"": 2, ""n_estimators"": 300}",B. Four inputs + circumferences,0.7927936244192129
+XGBoost,"{""max_depth"": 2, ""n_estimators"": 300}",B. Four inputs + circumferences,0.8442733162205109
+XGBoost,"{""max_depth"": 2, ""n_estimators"": 300}",B. Four inputs + circumferences,0.8511044450504499
+XGBoost,"{""max_depth"": 2, ""n_estimators"": 300}",B. Four inputs + circumferences,0.7914072422017779
+XGBoost,"{""max_depth"": 2, ""n_estimators"": 300}",B. Four inputs + circumferences,0.7956607495069034
+XGBoost,"{""n_estimators"": 50}",B. Four inputs + circumferences,0.7822365393465256
+XGBoost,"{""n_estimators"": 50}",B. Four inputs + circumferences,0.8331499816648331
+XGBoost,"{""n_estimators"": 50}",B. Four inputs + circumferences,0.8285054256968296
+XGBoost,"{""n_estimators"": 50}",B. Four inputs + circumferences,0.7921284148788392
+XGBoost,"{""n_estimators"": 50}",B. Four inputs + circumferences,0.8335365853658536
+CNN,{},B. Four inputs + circumferences,0.809880791446479
+CNN,{},B. Four inputs + circumferences,0.8281711588244252
+CNN,{},B. Four inputs + circumferences,0.8117317755871973
+CNN,{},B. Four inputs + circumferences,0.809880791446479
+CNN,{},B. Four inputs + circumferences,0.8215686274509804
+CNN,"{""dense"": 8, ""filters"": 8}",B. Four inputs + circumferences,0.799264705882353
+CNN,"{""dense"": 8, ""filters"": 8}",B. Four inputs + circumferences,0.822439024390244
+CNN,"{""dense"": 8, ""filters"": 8}",B. Four inputs + circumferences,0.8281711588244252
+CNN,"{""dense"": 8, ""filters"": 8}",B. Four inputs + circumferences,0.7986973085903896
+CNN,"{""dense"": 8, ""filters"": 8}",B. Four inputs + circumferences,0.8215686274509804
+CNN,"{""filters"": 8}",B. Four inputs + circumferences,0.8166834538961634
+CNN,"{""filters"": 8}",B. Four inputs + circumferences,0.8220266471091553
+CNN,"{""filters"": 8}",B. Four inputs + circumferences,0.8395695917809052
+CNN,"{""filters"": 8}",B. Four inputs + circumferences,0.809880791446479
+CNN,"{""filters"": 8}",B. Four inputs + circumferences,0.8059996954469316
+CNN,"{""filters"": 32}",B. Four inputs + circumferences,0.7944632664896376
+CNN,"{""filters"": 32}",B. Four inputs + circumferences,0.822439024390244
+CNN,"{""filters"": 32}",B. Four inputs + circumferences,0.8341836734693877
+CNN,"{""filters"": 32}",B. Four inputs + circumferences,0.7986973085903896
+CNN,"{""filters"": 32}",B. Four inputs + circumferences,0.8166834538961634
+CNN,"{""dense"": 32}",B. Four inputs + circumferences,0.7891463414634147
+CNN,"{""dense"": 32}",B. Four inputs + circumferences,0.8338809784592918
+CNN,"{""dense"": 32}",B. Four inputs + circumferences,0.8228063770232446
+CNN,"{""dense"": 32}",B. Four inputs + circumferences,0.809880791446479
+CNN,"{""dense"": 32}",B. Four inputs + circumferences,0.8170854271356784
+CNN,"{""dense"": 32, ""filters"": 32}",B. Four inputs + circumferences,0.799264705882353
+CNN,"{""dense"": 32, ""filters"": 32}",B. Four inputs + circumferences,0.8166834538961634
+CNN,"{""dense"": 32, ""filters"": 32}",B. Four inputs + circumferences,0.8285054256968296
+CNN,"{""dense"": 32, ""filters"": 32}",B. Four inputs + circumferences,0.7986973085903896
+CNN,"{""dense"": 32, ""filters"": 32}",B. Four inputs + circumferences,0.8281711588244252
+Logistic regression,{},A. Four inputs,0.7346938775510203
+Logistic regression,{},A. Four inputs,0.7815932797932245
+Logistic regression,{},A. Four inputs,0.7956607495069034
+Logistic regression,{},A. Four inputs,0.7315964114538528
+Logistic regression,{},A. Four inputs,0.7494110087813237
+Logistic regression,"{""C"": 0.01}",A. Four inputs,0.7367919012892704
+Logistic regression,"{""C"": 0.01}",A. Four inputs,0.7740814299900696
+Logistic regression,"{""C"": 0.01}",A. Four inputs,0.7891463414634147
+Logistic regression,"{""C"": 0.01}",A. Four inputs,0.7186147186147186
+Logistic regression,"{""C"": 0.01}",A. Four inputs,0.7427798943099422
+Logistic regression,"{""C"": 0.1}",A. Four inputs,0.739485305314451
+Logistic regression,"{""C"": 0.1}",A. Four inputs,0.7815932797932245
+Logistic regression,"{""C"": 0.1}",A. Four inputs,0.7956607495069034
+Logistic regression,"{""C"": 0.1}",A. Four inputs,0.7204129285977633
+Logistic regression,"{""C"": 0.1}",A. Four inputs,0.7494110087813237
+Logistic regression,"{""C"": 10.0}",A. Four inputs,0.7346938775510203
+Logistic regression,"{""C"": 10.0}",A. Four inputs,0.7815932797932245
+Logistic regression,"{""C"": 10.0}",A. Four inputs,0.7899659863945578
+Logistic regression,"{""C"": 10.0}",A. Four inputs,0.7315964114538528
+Logistic regression,"{""C"": 10.0}",A. Four inputs,0.7494110087813237
+Logistic regression,"{""C"": 100.0}",A. Four inputs,0.7346938775510203
+Logistic regression,"{""C"": 100.0}",A. Four inputs,0.7815932797932245
+Logistic regression,"{""C"": 100.0}",A. Four inputs,0.7899659863945578
+Logistic regression,"{""C"": 100.0}",A. Four inputs,0.7315964114538528
+Logistic regression,"{""C"": 100.0}",A. Four inputs,0.7494110087813237
+MLP,{},A. Four inputs,0.6848484848484848
+MLP,{},A. Four inputs,0.6833623294570095
+MLP,{},A. Four inputs,0.6702898550724637
+MLP,{},A. Four inputs,0.6788365583546306
+MLP,{},A. Four inputs,0.7124802527646129
+MLP,"{""hidden"": [16]}",A. Four inputs,0.7219166361080552
+MLP,"{""hidden"": [16]}",A. Four inputs,0.7679942791406273
+MLP,"{""hidden"": [16]}",A. Four inputs,0.7902971497877502
+MLP,"{""hidden"": [16]}",A. Four inputs,0.7212009803921569
+MLP,"{""hidden"": [16]}",A. Four inputs,0.7435049019607843
+MLP,"{""hidden"": [32]}",A. Four inputs,0.7427798943099422
+MLP,"{""hidden"": [32]}",A. Four inputs,0.7808921129803983
+MLP,"{""hidden"": [32]}",A. Four inputs,0.7949139637581848
+MLP,"{""hidden"": [32]}",A. Four inputs,0.7247106034881926
+MLP,"{""hidden"": [32]}",A. Four inputs,0.7651468600221212
+MLP,"{""hidden"": [64]}",A. Four inputs,0.7382737202827158
+MLP,"{""hidden"": [64]}",A. Four inputs,0.758419509183516
+MLP,"{""hidden"": [64]}",A. Four inputs,0.7846153846153847
+MLP,"{""hidden"": [64]}",A. Four inputs,0.7375671115201718
+MLP,"{""hidden"": [64]}",A. Four inputs,0.7435049019607843
+MLP,"{""hidden"": [32, 16]}",A. Four inputs,0.7073593073593074
+MLP,"{""hidden"": [32, 16]}",A. Four inputs,0.7143912120372935
+MLP,"{""hidden"": [32, 16]}",A. Four inputs,0.7251419596472152
+MLP,"{""hidden"": [32, 16]}",A. Four inputs,0.7092294457416739
+MLP,"{""hidden"": [32, 16]}",A. Four inputs,0.7212009803921569
+MLP,"{""alpha"": 0.01}",A. Four inputs,0.6961038961038961
+MLP,"{""alpha"": 0.01}",A. Four inputs,0.7323529411764705
+MLP,"{""alpha"": 0.01}",A. Four inputs,0.7032608695652174
+MLP,"{""alpha"": 0.01}",A. Four inputs,0.6951423785594639
+MLP,"{""alpha"": 0.01}",A. Four inputs,0.7134743015897516
+MLP,"{""alpha"": 0.01, ""hidden"": [32, 16]}",A. Four inputs,0.7159991432855001
+MLP,"{""alpha"": 0.01, ""hidden"": [32, 16]}",A. Four inputs,0.7605482972799316
+MLP,"{""alpha"": 0.01, ""hidden"": [32, 16]}",A. Four inputs,0.7305658781232061
+MLP,"{""alpha"": 0.01, ""hidden"": [32, 16]}",A. Four inputs,0.7009857612267251
+MLP,"{""alpha"": 0.01, ""hidden"": [32, 16]}",A. Four inputs,0.7505710370031978
+XGBoost,{},A. Four inputs,0.7009857612267251
+XGBoost,{},A. Four inputs,0.7419871794871795
+XGBoost,{},A. Four inputs,0.7743915343915344
+XGBoost,{},A. Four inputs,0.7048618547868923
+XGBoost,{},A. Four inputs,0.7283995736257043
+XGBoost,"{""max_depth"": 2}",A. Four inputs,0.6988970588235295
+XGBoost,"{""max_depth"": 2}",A. Four inputs,0.7756410256410257
+XGBoost,"{""max_depth"": 2}",A. Four inputs,0.7962049450715734
+XGBoost,"{""max_depth"": 2}",A. Four inputs,0.6996699669966997
+XGBoost,"{""max_depth"": 2}",A. Four inputs,0.7500228916765864
+XGBoost,"{""max_depth"": 4}",A. Four inputs,0.7062281102482107
+XGBoost,"{""max_depth"": 4}",A. Four inputs,0.7651468600221212
+XGBoost,"{""max_depth"": 4}",A. Four inputs,0.768531976744186
+XGBoost,"{""max_depth"": 4}",A. Four inputs,0.6980459628855844
+XGBoost,"{""max_depth"": 4}",A. Four inputs,0.7100490196078432
+XGBoost,"{""learning_rate"": 0.05}",A. Four inputs,0.7219166361080552
+XGBoost,"{""learning_rate"": 0.05}",A. Four inputs,0.7591925905412473
+XGBoost,"{""learning_rate"": 0.05}",A. Four inputs,0.7735700197238659
+XGBoost,"{""learning_rate"": 0.05}",A. Four inputs,0.715232397606995
+XGBoost,"{""learning_rate"": 0.05}",A. Four inputs,0.7447560975609756
+XGBoost,"{""learning_rate"": 0.05, ""n_estimators"": 300}",A. Four inputs,0.6966942399175833
+XGBoost,"{""learning_rate"": 0.05, ""n_estimators"": 300}",A. Four inputs,0.783353172786375
+XGBoost,"{""learning_rate"": 0.05, ""n_estimators"": 300}",A. Four inputs,0.779794313369631
+XGBoost,"{""learning_rate"": 0.05, ""n_estimators"": 300}",A. Four inputs,0.6817303267372297
+XGBoost,"{""learning_rate"": 0.05, ""n_estimators"": 300}",A. Four inputs,0.7231349640988196
+XGBoost,"{""max_depth"": 2, ""n_estimators"": 300}",A. Four inputs,0.6803536821705426
+XGBoost,"{""max_depth"": 2, ""n_estimators"": 300}",A. Four inputs,0.7727425003806914
+XGBoost,"{""max_depth"": 2, ""n_estimators"": 300}",A. Four inputs,0.7849286428506499
+XGBoost,"{""max_depth"": 2, ""n_estimators"": 300}",A. Four inputs,0.6944724231602722
+XGBoost,"{""max_depth"": 2, ""n_estimators"": 300}",A. Four inputs,0.724075197089145
+XGBoost,"{""n_estimators"": 50}",A. Four inputs,0.7009857612267251
+XGBoost,"{""n_estimators"": 50}",A. Four inputs,0.7419871794871795
+XGBoost,"{""n_estimators"": 50}",A. Four inputs,0.7792601576713158
+XGBoost,"{""n_estimators"": 50}",A. Four inputs,0.7114634146341463
+XGBoost,"{""n_estimators"": 50}",A. Four inputs,0.7494110087813237
+CNN,{},A. Four inputs,0.7336585365853658
+CNN,{},A. Four inputs,0.7651468600221212
+CNN,{},A. Four inputs,0.7949139637581848
+CNN,{},A. Four inputs,0.7427798943099422
+CNN,{},A. Four inputs,0.7808921129803983
+CNN,"{""dense"": 8, ""filters"": 8}",A. Four inputs,0.754656862745098
+CNN,"{""dense"": 8, ""filters"": 8}",A. Four inputs,0.7927936244192129
+CNN,"{""dense"": 8, ""filters"": 8}",A. Four inputs,0.8006571741511501
+CNN,"{""dense"": 8, ""filters"": 8}",A. Four inputs,0.7441633052194108
+CNN,"{""dense"": 8, ""filters"": 8}",A. Four inputs,0.7591925905412473
+CNN,"{""filters"": 8}",A. Four inputs,0.7375671115201718
+CNN,"{""filters"": 8}",A. Four inputs,0.7651468600221212
+CNN,"{""filters"": 8}",A. Four inputs,0.7956607495069034
+CNN,"{""filters"": 8}",A. Four inputs,0.7382737202827158
+CNN,"{""filters"": 8}",A. Four inputs,0.754656862745098
+CNN,"{""filters"": 32}",A. Four inputs,0.7494110087813237
+CNN,"{""filters"": 32}",A. Four inputs,0.7599018254333487
+CNN,"{""filters"": 32}",A. Four inputs,0.7792601576713158
+CNN,"{""filters"": 32}",A. Four inputs,0.7315964114538528
+CNN,"{""filters"": 32}",A. Four inputs,0.7658088235294118
+CNN,"{""dense"": 32}",A. Four inputs,0.7375671115201718
+CNN,"{""dense"": 32}",A. Four inputs,0.7591925905412473
+CNN,"{""dense"": 32}",A. Four inputs,0.7895825727151029
+CNN,"{""dense"": 32}",A. Four inputs,0.7427798943099422
+CNN,"{""dense"": 32}",A. Four inputs,0.7703929351672358
+CNN,"{""dense"": 32, ""filters"": 32}",A. Four inputs,0.7500228916765864
+CNN,"{""dense"": 32, ""filters"": 32}",A. Four inputs,0.7658088235294118
+CNN,"{""dense"": 32, ""filters"": 32}",A. Four inputs,0.7738993424840166
+CNN,"{""dense"": 32, ""filters"": 32}",A. Four inputs,0.7382737202827158
+CNN,"{""dense"": 32, ""filters"": 32}",A. Four inputs,0.7605482972799316

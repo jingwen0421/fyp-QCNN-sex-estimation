@@ -1,0 +1,9 @@
+Metric,QCNN against,Mean difference,QCNN better in,Folds,p value,Result
+Macro F1,Logistic regression,0.005658076839569545,7,15,0.11585149752593009,No significant difference
+Macro F1,CNN,0.007053505333537125,11,15,0.15142822265625,No significant difference
+Macro F1,XGBoost,0.008961207476399346,10,15,0.04791259765625,Different
+Macro F1,MLP,0.005619147950292339,8,15,0.33026123046875,No significant difference
+Recall gap,Logistic regression,0.009458611477771429,7,15,0.6496440323317323,No significant difference
+Recall gap,CNN,0.013665834970182833,6,15,0.45428466796875,No significant difference
+Recall gap,XGBoost,-0.0008712328093315162,9,15,0.846923828125,No significant difference
+Recall gap,MLP,-0.031055288770837734,11,15,0.046782132998777204,Different
