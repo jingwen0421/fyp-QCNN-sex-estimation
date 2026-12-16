@@ -16,6 +16,8 @@ SEX = {"M": "Male", "F": "Female"}
 # values, so a file with only the two sides can still be estimated.
 SIDES = {"Ec-Dc Orbital Width": ("REc-RDc Right Orbital Width", "LEc-LDc Left Orbital Width"),
          "UMo-Lmo Orbital Height": ("RUMo-RLMo Right Orbital Height", "LUMo-LLMo Left Orbital Height")}
+# Other headings used for the same measurement (the updated workbook of 16 Dec 2026 names nasal height this way).
+ALIASES = {"Rh-Ns Nasal Height": ("Rh-Ns Nasal Apperture Height", "Rh-Ns Nasal Aperture Height")}
 
 
 @dataclass
@@ -36,7 +38,7 @@ def recorded_sex(table):
 
 def input_values(table, name):
     """One model input as numbers: its own column, else the average of its right and left columns."""
-    column = find_column(table, name)
+    column = next(filter(None, (find_column(table, n) for n in (name, *ALIASES.get(name, ())))), None)
     if column is not None:
         return pd.to_numeric(table[column], errors="coerce")
     sides = [find_column(table, side) for side in SIDES.get(name, ())]

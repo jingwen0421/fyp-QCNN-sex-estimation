@@ -164,6 +164,12 @@ class BatchEstimation(unittest.TestCase):
         without_left = self.table.head(20).drop(columns=list(SIDES) + ["LEc-LDc Left Orbital Width"])
         self.assertEqual(self.estimate(without_left).missing_columns, ["Orbital width"])
 
+    def test_updated_workbook_nasal_height_heading_is_accepted(self):
+        full = self.estimate(self.table.head(20))
+        renamed = self.estimate(self.table.head(20).rename(columns={"Rh-Ns Nasal Height": "Rh-Ns Nasal Apperture Height"}))
+        self.assertEqual(renamed.missing_columns, [])
+        self.assertTrue(np.allclose(renamed.table["Model output"], full.table["Model output"]))
+
     def test_missing_value_is_skipped_and_unusual_value_flagged(self):
         table = self.table.head(3).copy()
         first, last = list(self.model.inputs)[0], list(self.model.inputs)[-1]
