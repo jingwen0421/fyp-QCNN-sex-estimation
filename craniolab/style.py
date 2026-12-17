@@ -15,7 +15,7 @@ CSS = """
 html, body, [data-testid="stAppViewContainer"], [data-testid="stMarkdownContainer"], button, input, select, textarea {
     font-family: "Plus Jakarta Sans", -apple-system, sans-serif !important; }
 [data-testid="stAppViewContainer"] { background: #F7FAF9; color: #17433F; }
-[data-testid="stHeader"] { background: transparent; height: 0; }
+[data-testid="stHeader"] { background: transparent; height: 0; min-height: 0; pointer-events: none; }  /* else its 60px box covers the tab buttons */
 [data-testid="stSidebarCollapsedControl"], [data-testid="stToolbar"] { display: none; }
 .block-container { max-width: 1340px; padding-top: 1rem; padding-bottom: 1rem; }
 [data-testid="stElementContainer"]:has(iframe) { margin-top: -.4rem; }
