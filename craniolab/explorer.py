@@ -2,7 +2,8 @@
 
 They are one HTML page (explorer.html) that runs the final QCNN in the browser, so every chart
 updates as soon as a value changes. This module collects what that page shows from the saved
-results and the dataset; nothing here is a typed-in result. On load the page checks that its
+results; nothing here is a typed-in result. It never reads the patient workbook, so the app can run
+online: notebook 31 saved the counts and group scores the pages need, with no single record. On load the page checks that its
 QCNN gives the same output as the saved PennyLane model and says so if it does not."""
 
 import json
@@ -33,6 +34,7 @@ FILES = [f"{FAIR}/app_summary.csv", f"{FAIR}/app_model_info.csv", f"{FAIR}/app_t
          "final_qcnn/weights.npy", "final_qcnn/settings.json", "final_qcnn/input_summary.csv",
          "baseline_cross_validation/summary.csv", "final_qcnn_training/loss_history.csv",
          "ethnicity_analysis/unseen_ethnicity.csv", "ethnicity_analysis/ethnicity_as_input.csv",
+         "app_summaries/group_scores.csv", "app_summaries/skull_grid.csv", "app_summaries/settings.json",
          *[f"{folder}/decisions.csv" for folder in EXPERIMENTS]]
 
 # Gray's Anatomy (1918), Fig. 190 "The skull from the front", H. V. Carter. Public domain,
@@ -68,8 +70,6 @@ def skull():
 
 @st.cache_data(show_spinner="Preparing the results…")
 def _payload(stamps):
-    from dataset import load_dataset
-
     model = results.final_model()
     info = results.table(FAIR, "app_model_info.csv", index_col="Model")
     summary = results.table(FAIR, "app_summary.csv", index_col="Model")
@@ -82,19 +82,16 @@ def _payload(stamps):
     shown = [m for m in summary.index if info.loc[m, "Type"] == "Classical" or m == final]
     predictions = predictions[predictions.Model.isin(shown)]
 
-    data = load_dataset()
-    measured = data.measurements[inputs].to_numpy(float)
-    ethnicity = np.asarray(data.ethnicity)
+    group_scores = results.table("app_summaries", "group_scores.csv")  # notebook 31
+    grid = results.table("app_summaries", "skull_grid.csv")
+    grid_settings = json.loads((results.RESULTS / "app_summaries" / "settings.json").read_text())
 
     models = []
     for name in sorted(shown, key=lambda m: -summary.loc[m, "Macro F1"]):
         rows = predictions[predictions.Model == name]
         folds = [scores(f.actual_label, f.probability_male) for _, f in rows.groupby(["Repeat", "Fold"])]
-        by_group = {}
-        for group in sorted(set(ethnicity)):
-            in_group = rows[ethnicity[rows.source_row_position.astype(int)] == group]
-            repeats = [scores(r.actual_label, r.probability_male) for _, r in in_group.groupby("Repeat")]
-            by_group[group.title()] = {k: float(np.mean([r[k] for r in repeats])) for k in METRICS}
+        by_group = {g.Ethnicity: {k: float(g[k]) for k in METRICS}
+                    for _, g in group_scores[group_scores.Model == name].iterrows()}
         models.append({
             "name": "QCNN" if name == final else info.loc[name, "Display name"], "final": bool(name == final),
             "params": int(info.loc[name, "Parameters"]), "unit": info.loc[name, "Parameter unit"],
@@ -141,8 +138,10 @@ def _payload(stamps):
     history = results.table("final_qcnn_training", "loss_history.csv")  # notebook 29, the final QCNN
     history = history[history.Repeat == 0]  # one line per fold of the first repeat
     config = settings["config"]
-    # A few skulls whose saved-model output the page must reproduce exactly
-    check_rows = measured[np.linspace(0, len(measured) - 1, 6).astype(int)]
+    # A few made-up skulls across the training range whose saved-model output the page must reproduce exactly
+    low, high = (np.array([settings["training_range"][n][i] for n in inputs]) for i in (0, 1))
+    check_rows = np.array([low, high, low + (high - low) * .25, low + (high - low) * .75,
+                           [ranges.loc[n, "Female average"] for n in inputs], [ranges.loc[n, "Male average"] for n in inputs]])
     check = model.probability(model.scaler.transform(check_rows))
 
     return {
@@ -153,7 +152,9 @@ def _payload(stamps):
         "female": [round(float(ranges.loc[n, "Female average"]), 2) for n in inputs],
         "male": [round(float(ranges.loc[n, "Male average"]), 2) for n in inputs],
         "start": [round(float(ranges.loc[n, "Male average"]), 2) for n in inputs],  # first values shown
-        "X": np.round(measured, 2).tolist(), "y": np.asarray(data.y).astype(int).tolist(),
+        "grid": {"x": inputs.index(grid_settings["x_axis"]), "y": inputs.index(grid_settings["y_axis"]),
+                 "bin": grid_settings["bin_mm"], "records": grid_settings["records"],
+                 "cells": grid[["Nasal height from", "Orbital width from", "Female", "Male"]].values.tolist()},
         "calib": [[float(r["mean"]), int(r["size"])] for _, r in calib.iterrows()],
         "metrics": METRICS, "models": models, "ethnicity": ethnicity, "stages": stages, "tuning": tuning,
         "history": [{"fold": int(f), "loss": t["Validation loss"].round(4).tolist()} for f, t in history.groupby("Fold")],

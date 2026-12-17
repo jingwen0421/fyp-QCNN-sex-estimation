@@ -110,6 +110,19 @@ class SavedResults(unittest.TestCase):
         template = (PROJECT / "craniolab" / "explorer.html").read_text()
         self.assertIn("No significant difference between groups", template)
 
+    def test_pages_send_no_patient_record(self):
+        # The app runs online, so the browser gets counts and scores only (notebook 31), never a record.
+        self.assertNotIn("X", self.data)
+        self.assertNotIn("y", self.data)
+        cells = np.array(self.data["grid"]["cells"])
+        self.assertEqual(int(cells[:, 2:].sum()), 1042)
+        source = (PROJECT / "craniolab" / "explorer.py").read_text()
+        self.assertNotIn("load_dataset", source)
+        scores = pd.read_csv(RESULTS / "app_summaries" / "group_scores.csv")
+        qcnn = next(m for m in self.data["models"] if m["final"])
+        for _, row in scores[scores.Model == self.final].iterrows():
+            self.assertAlmostEqual(qcnn["eth"][row.Ethnicity]["Macro F1"], row["Macro F1"])
+
     def test_estimate_page_marks_an_old_result(self):
         template = (PROJECT / "craniolab" / "explorer.html").read_text()
         self.assertIn("Values changed. Click Estimate sex to update the result.", template)

@@ -1,14 +1,12 @@
-streamlit
-pandas
-numpy
-altair
+# CranioLab app (streamlit run app.py). Streamlit Community Cloud installs this file.
+streamlit==1.67.0
+pandas==3.1.1
+numpy==2.5.5
+altair==6.3.0
 pennylane==0.45.1
-joblib
+joblib==1.6.0
 scikit-learn==1.8.0
-xlrd
-openpyxl
-matplotlib
-xgboost==3.4.1
-jupyter
-python-calamine
-tensorflow==2.22.0rc0
+nbformat==5.11.1
+openpyxl==3.1.5
+xlrd==2.0.2
+python-calamine==0.9.1
