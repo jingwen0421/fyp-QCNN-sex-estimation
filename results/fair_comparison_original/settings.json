@@ -34,6 +34,11 @@
     102,
     103
   ],
+  "folds": 5,
+  "repeats": 3,
+  "records": 1042,
+  "interval": "Wilson 95%, n = records",
+  "group_test": "chi-square on correct (at least 2 of 3 repeats) by ethnicity",
   "qcnn": "notebook 23 predictions, not retrained",
   "threshold": 0.5
 }

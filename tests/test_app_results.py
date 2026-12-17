@@ -3,6 +3,7 @@
 Run from the project folder:  python -m unittest discover tests
 """
 
+import json
 import re
 import sys
 import unittest
@@ -30,8 +31,9 @@ class SavedResults(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from craniolab import explorer
-        cls.summary = pd.read_csv(RESULTS / "final_comparison" / "summary.csv", index_col="Model")
-        cls.info = pd.read_csv(RESULTS / "final_comparison" / "model_info.csv", index_col="Model")
+        cls.summary = pd.read_csv(RESULTS / explorer.FAIR / "app_summary.csv", index_col="Model")
+        cls.info = pd.read_csv(RESULTS / explorer.FAIR / "app_model_info.csv", index_col="Model")
+        cls.earlier = pd.read_csv(RESULTS / "final_comparison" / "summary.csv", index_col="Model")
         cls.final = "Tuned QCNN"
         cls.data = explorer.payload()
 
@@ -50,6 +52,14 @@ class SavedResults(unittest.TestCase):
                 for metric in self.data["metrics"]:
                     self.assertEqual(shown[name]["mean"][metric], self.summary.loc[model, metric], (model, metric))
 
+    def test_comparison_is_fair(self):
+        # Notebook 30: every model has the same four inputs as the QCNN, and the classical models were tuned.
+        settings = json.loads((RESULTS / "fair_comparison_original" / "settings.json").read_text())
+        from craniolab.model import FinalQCNN
+        self.assertEqual(settings["inputs"], list(FinalQCNN().inputs))
+        self.assertEqual(set(settings["classical_adopted"]), set(self.info.index[self.info["Type"] == "Classical"]))
+        self.assertEqual(len(self.data["models"]), 5)
+
     def test_fold_scores_agree_with_the_saved_summary(self):
         # The per-fold scores are recomputed from the saved test predictions; their mean must match summary.csv.
         for model in self.data["models"]:
@@ -61,7 +71,8 @@ class SavedResults(unittest.TestCase):
         early = pd.read_csv(RESULTS / "baseline_cross_validation" / "summary.csv", header=[0, 1], index_col=0)
         stages = {s["name"]: s for s in self.data["stages"]}
         self.assertEqual(stages["Initial QCNN"]["Macro F1"], early.loc["Initial QCNN", ("Macro F1", "mean")])
-        self.assertEqual(stages["Tuned QCNN"]["Macro F1"], self.summary.loc[self.final, "Macro F1"])
+        self.assertEqual(stages["Tuned QCNN"]["Macro F1"], self.earlier.loc[self.final, "Macro F1"])
+        self.assertAlmostEqual(stages["Tuned QCNN"]["Macro F1"], self.summary.loc[self.final, "Macro F1"])
         self.assertEqual([t["change"] for t in self.data["tuning"] if t["kept"]], ["inputs = 4"])
 
     def test_page_checks_its_model_against_the_saved_one(self):
@@ -89,9 +100,9 @@ class SavedResults(unittest.TestCase):
     def test_ethnicity_evidence_comes_from_the_result_files(self):
         from craniolab import explorer
         evidence = explorer.payload()["ethnicity"]
-        groups = pd.read_csv(RESULTS / "final_comparison" / "group_metrics.csv")
+        groups = pd.read_csv(RESULTS / explorer.FAIR / "app_group_metrics.csv")
         groups = groups[groups.Model == "Tuned QCNN"].set_index("Ethnicity")
-        tests = pd.read_csv(RESULTS / "final_comparison" / "group_tests.csv", index_col="Model")
+        tests = pd.read_csv(RESULTS / explorer.FAIR / "app_group_tests.csv", index_col="Model")
         self.assertAlmostEqual(evidence["p"], tests.loc["Tuned QCNN", "p value"])
         self.assertEqual(sum(g["records"] for g in evidence["groups"]), 1042)
         for group in evidence["groups"]:

@@ -50,7 +50,9 @@ def settings(folder, name="settings.json"):
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
-# ---------- Final comparison (notebook 28) ----------
+# ---------- Final comparison (notebook 30: every model with the same 4 inputs, all tuned) ----------
+
+FAIR = "fair_comparison_original"
 
 @dataclass
 class Comparison:
@@ -70,10 +72,10 @@ class Comparison:
 
 
 def comparison():
-    summary = table("final_comparison", "summary.csv", index_col="Model")
-    info = table("final_comparison", "model_info.csv", index_col="Model")
-    groups = table("final_comparison", "group_metrics.csv")
-    tests = table("final_comparison", "group_tests.csv", index_col="Model")
+    summary = table(FAIR, "app_summary.csv", index_col="Model")
+    info = table(FAIR, "app_model_info.csv", index_col="Model")
+    groups = table(FAIR, "app_group_metrics.csv")
+    tests = table(FAIR, "app_group_tests.csv", index_col="Model")
     if any(item is None for item in (summary, info, groups, tests)):
         return None
     # Show the final QCNN against the classical models; earlier QCNN versions stay in the files
@@ -82,7 +84,7 @@ def comparison():
     models = shown.join(summary).sort_values("Accuracy", ascending=False)
     groups = groups.merge(shown[["Display name"]], left_on="Model", right_index=True)
     final = shown.index[shown["Final model"]][0]
-    return Comparison(models, groups, tests.loc[models.index], settings("final_comparison"), final)
+    return Comparison(models, groups, tests.loc[models.index], settings(FAIR), final)
 
 
 def unseen_ethnicity():

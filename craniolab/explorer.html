@@ -248,7 +248,7 @@ main{padding:2px 2px 28px}
 <section class="screen" id="p3">
  <div class="tiles" id="tiles"></div>
  <div class="g3">
-  <div class="card"><div class="title"><span class="n">≡</span><span id="t1"></span><small>mean of 15 test folds</small></div><div id="rank"></div><div class="axis" id="rankaxis"></div></div>
+  <div class="card"><div class="title"><span class="n">≡</span><span id="t1"></span><small>same 4 inputs, all tuned · mean of 15 test folds</small></div><div id="rank"></div><div class="axis" id="rankaxis"></div></div>
   <div class="card"><div class="title"><span class="n">◍</span><span id="t2"></span><small>same model, three groups</small></div><div id="ethn"></div>
    <div class="legend"><span><i class="lg sh0"></i>Chinese</span><span><i class="lg sh1"></i>Indian</span><span><i class="lg sh2"></i>Malay</span><span>colour = model</span></div></div>
  </div>
@@ -531,7 +531,7 @@ if(D.records.length){const r=document.getElementById('records');
  r.innerHTML=`<select id="rec"><option value="">Load a record from your uploaded file…</option>${D.records.map((x,i)=>`<option value="${i}">${x.label}</option>`).join('')}</select>`;
  document.getElementById('rec').onchange=e=>{const x=D.records[+e.target.value];if(!x)return;v=x.values.slice();
   v.forEach((y,k)=>document.getElementById('in'+k).value=y.toFixed(2));document.getElementById('vout').dataset.rec=x.sex||'';estimate()}}
-/* ---------- ethnicity evidence (notebooks 26 and 28) ---------- */
+/* ---------- ethnicity evidence (notebooks 26 and 30) ---------- */
 (function(){const E=D.ethnicity,pc=x=>(x*100).toFixed(1)+'%',lo=.6,hi=.9,X=x=>((x-lo)/(hi-lo)*100).toFixed(1)+'%';
  const sig=E.p<.05,drops=E.groups.map(g=>(g.acc-g.unseen)*100);
  document.getElementById('ethbox').innerHTML=`<div class="verdict"><b>${sig?'Yes: accuracy differs between groups':'No significant difference between groups'}</b>

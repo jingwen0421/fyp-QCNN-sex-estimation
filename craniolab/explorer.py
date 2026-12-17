@@ -27,10 +27,11 @@ EXPERIMENTS = {  # tuning notebooks, in the order they ran, and the column namin
     "qcnn_combined_settings": ("Combined", "Alternative"), "qcnn_ethnicity_inputs": ("Ethnicity input", "Option"),
     "qcnn_reuploading": ("Re-uploading", "Option"),
 }
-FILES = ["final_comparison/summary.csv", "final_comparison/model_info.csv", "final_comparison/test_predictions.csv",
+FAIR = results.FAIR  # notebook 30: the models compared on the Comparison page
+FILES = [f"{FAIR}/app_summary.csv", f"{FAIR}/app_model_info.csv", f"{FAIR}/app_test_predictions.csv",
+         f"{FAIR}/app_group_metrics.csv", f"{FAIR}/app_group_tests.csv", "final_comparison/summary.csv",
          "final_qcnn/weights.npy", "final_qcnn/settings.json", "final_qcnn/input_summary.csv",
          "baseline_cross_validation/summary.csv", "final_qcnn_training/loss_history.csv",
-         "final_comparison/group_metrics.csv", "final_comparison/group_tests.csv",
          "ethnicity_analysis/unseen_ethnicity.csv", "ethnicity_analysis/ethnicity_as_input.csv",
          *[f"{folder}/decisions.csv" for folder in EXPERIMENTS]]
 
@@ -70,10 +71,11 @@ def _payload(stamps):
     from dataset import load_dataset
 
     model = results.final_model()
-    info = results.table("final_comparison", "model_info.csv", index_col="Model")
-    summary = results.table("final_comparison", "summary.csv", index_col="Model")
+    info = results.table(FAIR, "app_model_info.csv", index_col="Model")
+    summary = results.table(FAIR, "app_summary.csv", index_col="Model")
+    earlier = results.table("final_comparison", "summary.csv", index_col="Model")  # notebook 28, for the QCNN stages
     ranges = results.input_summary()
-    predictions = results.table("final_comparison", "test_predictions.csv")
+    predictions = results.table(FAIR, "app_test_predictions.csv")
     settings = model.settings
     inputs = list(model.inputs)
     final = info.index[info["Final model"]][0]
@@ -110,8 +112,8 @@ def _payload(stamps):
     stages = [{"name": "Initial QCNN", "nb": "notebook 04", "Macro F1": float(early.loc["Initial QCNN", ("Macro F1", "mean")]),
                "Accuracy": float(early.loc["Initial QCNN", ("Accuracy", "mean")])}]
     for name, label, notebooks in (("Improved QCNN", "Improved QCNN", "notebook 15"), (final, "Tuned QCNN", "notebooks 16–23")):
-        stages.append({"name": label, "nb": notebooks, "Macro F1": float(summary.loc[name, "Macro F1"]),
-                       "Accuracy": float(summary.loc[name, "Accuracy"])})
+        stages.append({"name": label, "nb": notebooks, "Macro F1": float(earlier.loc[name, "Macro F1"]),
+                       "Accuracy": float(earlier.loc[name, "Accuracy"])})
 
     tuning = []
     for folder, (group, column) in EXPERIMENTS.items():
@@ -119,10 +121,10 @@ def _payload(stamps):
             tuning.append({"group": group, "change": str(row[column]), "diff": float(row["Difference"]),
                            "kept": bool(row["Passes rule"])})
 
-    # Does ethnicity affect the final QCNN? Notebooks 26 and 28.
-    groups = results.table("final_comparison", "group_metrics.csv")
+    # Does ethnicity affect the final QCNN? Notebooks 26 and 30.
+    groups = results.table(FAIR, "app_group_metrics.csv")
     groups = groups[groups.Model == final]
-    tests = results.table("final_comparison", "group_tests.csv", index_col="Model")
+    tests = results.table(FAIR, "app_group_tests.csv", index_col="Model")
     unseen = results.table("ethnicity_analysis", "unseen_ethnicity.csv", index_col="Ethnicity")
     as_input = results.table("ethnicity_analysis", "ethnicity_as_input.csv", index_col="Model")
     with_ethnicity = as_input[as_input["Uses ethnicity"] & as_input.index.str.contains("QCNN")]
@@ -192,7 +194,7 @@ def render(page):
     """page: "p1" Estimate, "p2" Model or "p3" Comparison."""
     data = payload()
     if data is None:
-        missing("27 and 28")
+        missing("27, 28 and 30")
         return
     model = results.final_model()
     page_data = {**data, "records": uploaded_records(st.session_state.get("cleaned_data"), list(model.inputs))}
