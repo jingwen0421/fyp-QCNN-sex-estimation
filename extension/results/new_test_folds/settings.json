@@ -1,0 +1,121 @@
+{
+  "dataset_sha256": "7ddc1a44820eacae9f4843d9727dedf3b3572b431017f22cc5fb7424fe0ff729",
+  "new_fold_seeds": [
+    201,
+    202,
+    203
+  ],
+  "old_fold_seeds": [
+    101,
+    102,
+    103
+  ],
+  "runs": {
+    "A. Four inputs": {
+      "inputs": [
+        "Ec-Dc Orbital Width",
+        "UMo-Lmo Orbital Height",
+        "RAI-LAI Nasal Width",
+        "Rh-Ns Nasal Height"
+      ],
+      "qcnn": {
+        "inputs": 4
+      },
+      "classical": {
+        "Logistic regression": {
+          "C": 1.0
+        },
+        "MLP": {
+          "hidden": [
+            32
+          ],
+          "alpha": 0.0001
+        },
+        "XGBoost": {
+          "n_estimators": 100,
+          "max_depth": 3,
+          "learning_rate": 0.05
+        },
+        "CNN": {
+          "filters": 8,
+          "dense": 8
+        }
+      }
+    },
+    "C. Four inputs + nasal circumference": {
+      "inputs": [
+        "Ec-Dc Orbital Width",
+        "UMo-Lmo Orbital Height",
+        "RAI-LAI Nasal Width",
+        "Rh-Ns Nasal Height",
+        "Piriform Aperture Cf Nasal Circumference"
+      ],
+      "qcnn": {
+        "columns": [
+          0,
+          3,
+          6,
+          7,
+          9
+        ]
+      },
+      "classical": {
+        "Logistic regression": {
+          "C": 1.0
+        },
+        "MLP": {
+          "hidden": [
+            16
+          ],
+          "alpha": 0.0001
+        },
+        "XGBoost": {
+          "n_estimators": 100,
+          "max_depth": 3,
+          "learning_rate": 0.1
+        },
+        "CNN": {
+          "filters": 16,
+          "dense": 16
+        }
+      }
+    },
+    "B. Four inputs + circumferences": {
+      "inputs": [
+        "Ec-Dc Orbital Width",
+        "UMo-Lmo Orbital Height",
+        "RAI-LAI Nasal Width",
+        "Rh-Ns Nasal Height",
+        "Orbital Cf Orbital Circumference",
+        "Piriform Aperture Cf Nasal Circumference"
+      ],
+      "qcnn": {
+        "inputs": 4,
+        "extra_inputs": 2,
+        "learning_rate": 0.02
+      },
+      "classical": {
+        "Logistic regression": {
+          "C": 1.0
+        },
+        "MLP": {
+          "hidden": [
+            16
+          ],
+          "alpha": 0.0001
+        },
+        "XGBoost": {
+          "n_estimators": 100,
+          "max_depth": 3,
+          "learning_rate": 0.1
+        },
+        "CNN": {
+          "filters": 16,
+          "dense": 16
+        }
+      }
+    }
+  },
+  "threshold": 0.5,
+  "note": "no tuning; settings from notebooks 22, 31 and 35"
+}

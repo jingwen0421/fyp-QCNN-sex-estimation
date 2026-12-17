@@ -11,6 +11,8 @@ The workbook is read by `dataset.load_updated_dataset()` and must sit next to th
 | 32 | Feature ablation for the 6-input QCNN | `results/feature_ablation` |
 | 33 | Fairness by ethnicity and age on the updated data | `results/fairness_updated_dataset` |
 | 34 | Circuit designs for the 6-input QCNN | `results/six_input_circuit_designs` |
+| 35 | Fair tuning and test with 4 inputs + nasal circumference only | `results/nasal_circumference` |
+| 36 | The tuned 4-, 5- and 6-input models on 15 new test folds (seeds 201 to 203), no retuning | `results/new_test_folds` |
 
 Run them in order from `extension/notebooks`; each reads the one before it. They also read some results of the main notebooks (18 to 28).
 
@@ -21,3 +23,5 @@ Main findings:
 - After fair tuning, the QCNN showed no significant difference from logistic regression, CNN or MLP with 4 or 6 inputs.
 - No input could be removed and no other circuit design passed the decision rule.
 - With 6 inputs the QCNN showed no significant difference in accuracy by ethnicity or age group.
+- Nasal circumference alone (5 inputs) raised every model by 1.3 to 2.2 points of macro F1 (QCNN 76.9% to 78.5%, better in 11 of 15 folds). Adding orbital circumference on top raised every model by a further 4.1 to 5.4 points, better in all 15 folds.
+- On 15 new test folds (notebook 36) every model's macro F1 moved by less than 0.5 points and both circumference gains held. With 4 or 5 inputs the QCNN still showed no significant difference from logistic regression, CNN or MLP; with 6 inputs the MLP was significantly higher (83.7% vs 82.5% macro F1, p = 0.010), which on the old folds was just short of significance (p = 0.055).

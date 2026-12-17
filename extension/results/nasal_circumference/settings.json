@@ -1,0 +1,69 @@
+{
+  "dataset_sha256": "7ddc1a44820eacae9f4843d9727dedf3b3572b431017f22cc5fb7424fe0ff729",
+  "inputs": [
+    "Ec-Dc Orbital Width",
+    "UMo-Lmo Orbital Height",
+    "RAI-LAI Nasal Width",
+    "Rh-Ns Nasal Height",
+    "Piriform Aperture Cf Nasal Circumference"
+  ],
+  "noise": 0.0036287603506532746,
+  "noise_seeds": [
+    42,
+    123,
+    2026,
+    7,
+    99
+  ],
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "validation_splits": "inner validation splits of a grouped 5-fold split with seed 42 (as notebook 31); test folds unused",
+  "decision_rule": "adopt if mean macro F1 gain > noise and better in at least two thirds of runs",
+  "qcnn_start": {
+    "columns": [
+      0,
+      3,
+      6,
+      7,
+      9
+    ]
+  },
+  "qcnn_adopted": {
+    "columns": [
+      0,
+      3,
+      6,
+      7,
+      9
+    ]
+  },
+  "classical_adopted": {
+    "Logistic regression": {
+      "C": 1.0
+    },
+    "MLP": {
+      "hidden": [
+        16
+      ],
+      "alpha": 0.0001
+    },
+    "XGBoost": {
+      "n_estimators": 100,
+      "max_depth": 3,
+      "learning_rate": 0.1
+    },
+    "CNN": {
+      "filters": 16,
+      "dense": 16
+    }
+  },
+  "test_fold_seeds": [
+    101,
+    102,
+    103
+  ],
+  "threshold": 0.5
+}

@@ -1,0 +1,11 @@
+Comparison,Model,Macro F1 gain,Folds better,Folds,Wilcoxon p
+Nasal circumference added (C - A),CNN,0.016318614023379783,12,15,0.03533935546875
+Nasal circumference added (C - A),Logistic regression,0.013084734040847387,9,15,0.07473549830588254
+Nasal circumference added (C - A),MLP,0.022995143029577857,12,15,0.00836181640625
+Nasal circumference added (C - A),QCNN,0.019698100287799458,11,15,0.021943664659377988
+Nasal circumference added (C - A),XGBoost,0.015478060923517585,11,15,0.0301513671875
+Orbital circumference added on top (B - C),CNN,0.04682863007910788,15,15,6.103515625e-05
+Orbital circumference added on top (B - C),Logistic regression,0.0524107029730663,15,15,6.103515625e-05
+Orbital circumference added on top (B - C),MLP,0.048265656118369,15,15,6.103515625e-05
+Orbital circumference added on top (B - C),QCNN,0.03819448745282481,15,15,6.103515625e-05
+Orbital circumference added on top (B - C),XGBoost,0.05753817786729827,15,15,6.103515625e-05

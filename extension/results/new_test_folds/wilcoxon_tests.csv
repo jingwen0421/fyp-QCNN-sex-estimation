@@ -1,0 +1,13 @@
+Run,QCNN against,Mean difference,QCNN higher in,Folds,W,p value,Result
+A. Four inputs,Logistic regression,-0.0009272570933516189,8,15,48.0,0.7775646168566407,No significant difference
+A. Four inputs,CNN,-0.0024645892171964705,8,15,54.0,0.76153564453125,No significant difference
+A. Four inputs,XGBoost,0.014721889696611952,10,15,12.0,0.011007912955186742,Different
+A. Four inputs,MLP,0.0011067132304900676,7,15,53.0,0.7197265625,No significant difference
+B. Four inputs + circumferences,Logistic regression,-0.008530106366641036,5,15,27.0,0.063720703125,No significant difference
+B. Four inputs + circumferences,CNN,-0.007719245579059867,4,15,26.0,0.05535888671875,No significant difference
+B. Four inputs + circumferences,XGBoost,-0.00040176135357963274,8,15,58.0,0.93408203125,No significant difference
+B. Four inputs + circumferences,MLP,-0.012261498176832523,5,15,16.0,0.01025390625,Different
+C. Four inputs + nasal circumference,Logistic regression,0.005686109153600453,9,15,21.0,0.08686008151624075,No significant difference
+C. Four inputs + nasal circumference,CNN,0.0009148970472232065,7,15,59.0,0.97796630859375,No significant difference
+C. Four inputs + nasal circumference,XGBoost,0.018941929060893824,13,15,9.0,0.00201416015625,Different
+C. Four inputs + nasal circumference,MLP,-0.002190329511288332,6,15,46.0,0.45428466796875,No significant difference

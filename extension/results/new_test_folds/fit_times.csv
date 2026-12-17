@@ -1,0 +1,226 @@
+Run,Model,Repeat,Fold,Parameters,Seconds
+A. Four inputs,CNN,0,0,177,10.789471125001
+A. Four inputs,CNN,0,1,177,7.897906582998985
+A. Four inputs,CNN,0,2,177,11.09083116599868
+A. Four inputs,CNN,0,3,177,12.370117082999059
+A. Four inputs,CNN,0,4,177,8.321974792001129
+A. Four inputs,CNN,1,0,177,8.808147208001174
+A. Four inputs,CNN,1,1,177,7.932095999996818
+A. Four inputs,CNN,1,2,177,13.266778249999334
+A. Four inputs,CNN,1,3,177,5.462762833998568
+A. Four inputs,CNN,1,4,177,6.829294084000139
+A. Four inputs,CNN,2,0,177,17.297607541000616
+A. Four inputs,CNN,2,1,177,8.468599791001907
+A. Four inputs,CNN,2,2,177,11.410286874997837
+A. Four inputs,CNN,2,3,177,4.78489087500202
+A. Four inputs,CNN,2,4,177,13.65534445799858
+A. Four inputs,Logistic regression,0,0,5,0.004187917002127506
+A. Four inputs,Logistic regression,0,1,5,0.004193125001620501
+A. Four inputs,Logistic regression,0,2,5,0.0016812499998195563
+A. Four inputs,Logistic regression,0,3,5,0.002012416000070516
+A. Four inputs,Logistic regression,0,4,5,0.0029410830029519275
+A. Four inputs,Logistic regression,1,0,5,0.003071999999519903
+A. Four inputs,Logistic regression,1,1,5,0.0018594169996504206
+A. Four inputs,Logistic regression,1,2,5,0.002850166998541681
+A. Four inputs,Logistic regression,1,3,5,0.0009071249987755436
+A. Four inputs,Logistic regression,1,4,5,0.0010107090020028409
+A. Four inputs,Logistic regression,2,0,5,0.0017519580032967497
+A. Four inputs,Logistic regression,2,1,5,0.0017450000013923272
+A. Four inputs,Logistic regression,2,2,5,0.0016425419998995494
+A. Four inputs,Logistic regression,2,3,5,0.0015935000010358635
+A. Four inputs,Logistic regression,2,4,5,0.0017219170003954787
+A. Four inputs,MLP,0,0,193,0.04650200000105542
+A. Four inputs,MLP,0,1,193,0.07822650000161957
+A. Four inputs,MLP,0,2,193,0.10414666699944064
+A. Four inputs,MLP,0,3,193,0.05849158400087617
+A. Four inputs,MLP,0,4,193,0.0640582500018354
+A. Four inputs,MLP,1,0,193,0.06862691700007417
+A. Four inputs,MLP,1,1,193,0.08528458300133934
+A. Four inputs,MLP,1,2,193,0.0632168330012064
+A. Four inputs,MLP,1,3,193,0.051480499998433515
+A. Four inputs,MLP,1,4,193,0.06664041700059897
+A. Four inputs,MLP,2,0,193,0.04736541699821828
+A. Four inputs,MLP,2,1,193,0.07842241700200248
+A. Four inputs,MLP,2,2,193,0.07837858399943798
+A. Four inputs,MLP,2,3,193,0.06543308400068781
+A. Four inputs,MLP,2,4,193,0.06705366700043669
+A. Four inputs,QCNN,0,0,24,8.893539083001087
+A. Four inputs,QCNN,0,1,24,10.192242458000692
+A. Four inputs,QCNN,0,2,24,7.148435541999788
+A. Four inputs,QCNN,0,3,24,11.27672504200018
+A. Four inputs,QCNN,0,4,24,9.649058749997494
+A. Four inputs,QCNN,1,0,24,8.086670000000595
+A. Four inputs,QCNN,1,1,24,12.066715917000693
+A. Four inputs,QCNN,1,2,24,16.296416041997873
+A. Four inputs,QCNN,1,3,24,7.581128375000844
+A. Four inputs,QCNN,1,4,24,9.901105375000043
+A. Four inputs,QCNN,2,0,24,6.003187124999386
+A. Four inputs,QCNN,2,1,24,12.501962708000065
+A. Four inputs,QCNN,2,2,24,9.350750916000834
+A. Four inputs,QCNN,2,3,24,10.123097875002713
+A. Four inputs,QCNN,2,4,24,13.659565665999253
+A. Four inputs,XGBoost,0,0,1352,0.015474707997782389
+A. Four inputs,XGBoost,0,1,1400,0.008778708997851936
+A. Four inputs,XGBoost,0,2,1404,0.013727249999647029
+A. Four inputs,XGBoost,0,3,1390,0.011637042000074871
+A. Four inputs,XGBoost,0,4,1380,0.014321082999231294
+A. Four inputs,XGBoost,1,0,1398,0.013886374999856343
+A. Four inputs,XGBoost,1,1,1412,0.015208792003249982
+A. Four inputs,XGBoost,1,2,1288,0.014276040998083772
+A. Four inputs,XGBoost,1,3,1378,0.014254165998863755
+A. Four inputs,XGBoost,1,4,1282,0.013330375000805361
+A. Four inputs,XGBoost,2,0,1422,0.012327000000368571
+A. Four inputs,XGBoost,2,1,1384,0.014796957999351434
+A. Four inputs,XGBoost,2,2,1412,0.015127999999094754
+A. Four inputs,XGBoost,2,3,1426,0.015189083002042025
+A. Four inputs,XGBoost,2,4,1414,0.013538041999709094
+B. Four inputs + circumferences,CNN,0,0,865,8.050287292000576
+B. Four inputs + circumferences,CNN,0,1,865,4.510433082999953
+B. Four inputs + circumferences,CNN,0,2,865,7.493898208002065
+B. Four inputs + circumferences,CNN,0,3,865,7.694542833000014
+B. Four inputs + circumferences,CNN,0,4,865,10.592861166998773
+B. Four inputs + circumferences,CNN,1,0,865,7.403539415998239
+B. Four inputs + circumferences,CNN,1,1,865,2.430266291998123
+B. Four inputs + circumferences,CNN,1,2,865,1.9902003749994037
+B. Four inputs + circumferences,CNN,1,3,865,1.760461290999956
+B. Four inputs + circumferences,CNN,1,4,865,1.8583469999975932
+B. Four inputs + circumferences,CNN,2,0,865,2.906560665996949
+B. Four inputs + circumferences,CNN,2,1,865,9.584810000000289
+B. Four inputs + circumferences,CNN,2,2,865,6.300857083002484
+B. Four inputs + circumferences,CNN,2,3,865,7.91180437499861
+B. Four inputs + circumferences,CNN,2,4,865,5.586270207997586
+B. Four inputs + circumferences,Logistic regression,0,0,7,0.004298916999687208
+B. Four inputs + circumferences,Logistic regression,0,1,7,0.002471000003424706
+B. Four inputs + circumferences,Logistic regression,0,2,7,0.0018458750018908177
+B. Four inputs + circumferences,Logistic regression,0,3,7,0.00172625000050175
+B. Four inputs + circumferences,Logistic regression,0,4,7,0.0017537500025355257
+B. Four inputs + circumferences,Logistic regression,1,0,7,0.001839500000642147
+B. Four inputs + circumferences,Logistic regression,1,1,7,0.0016345420008292422
+B. Four inputs + circumferences,Logistic regression,1,2,7,0.001812500002415618
+B. Four inputs + circumferences,Logistic regression,1,3,7,0.003020874999492662
+B. Four inputs + circumferences,Logistic regression,1,4,7,0.0030849579998175614
+B. Four inputs + circumferences,Logistic regression,2,0,7,0.0021258749984554015
+B. Four inputs + circumferences,Logistic regression,2,1,7,0.0026573329996608663
+B. Four inputs + circumferences,Logistic regression,2,2,7,0.003490250001050299
+B. Four inputs + circumferences,Logistic regression,2,3,7,0.002887999999074964
+B. Four inputs + circumferences,Logistic regression,2,4,7,0.0028827499991166405
+B. Four inputs + circumferences,MLP,0,0,129,0.24869883299834328
+B. Four inputs + circumferences,MLP,0,1,129,0.23541412499980652
+B. Four inputs + circumferences,MLP,0,2,129,0.2131955000004382
+B. Four inputs + circumferences,MLP,0,3,129,0.2404717499994149
+B. Four inputs + circumferences,MLP,0,4,129,0.3437722089984163
+B. Four inputs + circumferences,MLP,1,0,129,0.3007296249998035
+B. Four inputs + circumferences,MLP,1,1,129,0.24230854100096622
+B. Four inputs + circumferences,MLP,1,2,129,0.27764558299895725
+B. Four inputs + circumferences,MLP,1,3,129,0.23465708300136612
+B. Four inputs + circumferences,MLP,1,4,129,0.2675900829999591
+B. Four inputs + circumferences,MLP,2,0,129,0.2962789579978562
+B. Four inputs + circumferences,MLP,2,1,129,0.29255404099967564
+B. Four inputs + circumferences,MLP,2,2,129,0.27203854199979105
+B. Four inputs + circumferences,MLP,2,3,129,0.27005937500143773
+B. Four inputs + circumferences,MLP,2,4,129,0.25193229200158385
+B. Four inputs + circumferences,QCNN,0,0,29,36.88137620800262
+B. Four inputs + circumferences,QCNN,0,1,29,14.05748875000063
+B. Four inputs + circumferences,QCNN,0,2,29,27.986713583999517
+B. Four inputs + circumferences,QCNN,0,3,29,22.854405333000614
+B. Four inputs + circumferences,QCNN,0,4,29,24.863256083001033
+B. Four inputs + circumferences,QCNN,1,0,29,18.368083415996807
+B. Four inputs + circumferences,QCNN,1,1,29,31.24568845899921
+B. Four inputs + circumferences,QCNN,1,2,29,26.349393374999636
+B. Four inputs + circumferences,QCNN,1,3,29,18.17865966699901
+B. Four inputs + circumferences,QCNN,1,4,29,21.465469999999186
+B. Four inputs + circumferences,QCNN,2,0,29,28.905599290999817
+B. Four inputs + circumferences,QCNN,2,1,29,15.466761874999065
+B. Four inputs + circumferences,QCNN,2,2,29,30.28962033299831
+B. Four inputs + circumferences,QCNN,2,3,29,28.019694000002346
+B. Four inputs + circumferences,QCNN,2,4,29,22.96801216699896
+B. Four inputs + circumferences,XGBoost,0,0,1312,0.02852458299821592
+B. Four inputs + circumferences,XGBoost,0,1,1380,0.026156874999287538
+B. Four inputs + circumferences,XGBoost,0,2,1312,0.025623542001994792
+B. Four inputs + circumferences,XGBoost,0,3,1358,0.026636540998879354
+B. Four inputs + circumferences,XGBoost,0,4,1390,0.026449583001522115
+B. Four inputs + circumferences,XGBoost,1,0,1372,0.027271915998426266
+B. Four inputs + circumferences,XGBoost,1,1,1400,0.026997042001312366
+B. Four inputs + circumferences,XGBoost,1,2,1310,0.0250159170027473
+B. Four inputs + circumferences,XGBoost,1,3,1378,0.026122125000256347
+B. Four inputs + circumferences,XGBoost,1,4,1290,0.0244948330000625
+B. Four inputs + circumferences,XGBoost,2,0,1358,0.02362195900059305
+B. Four inputs + circumferences,XGBoost,2,1,1340,0.028816707999794744
+B. Four inputs + circumferences,XGBoost,2,2,1400,0.031974333000107436
+B. Four inputs + circumferences,XGBoost,2,3,1358,0.025847749999229563
+B. Four inputs + circumferences,XGBoost,2,4,1334,0.02288554200276849
+C. Four inputs + nasal circumference,CNN,0,0,609,6.847975374999805
+C. Four inputs + nasal circumference,CNN,0,1,609,4.2840947920012695
+C. Four inputs + nasal circumference,CNN,0,2,609,7.225275958000566
+C. Four inputs + nasal circumference,CNN,0,3,609,6.817143958000088
+C. Four inputs + nasal circumference,CNN,0,4,609,15.185332459001074
+C. Four inputs + nasal circumference,CNN,1,0,609,6.15824629099734
+C. Four inputs + nasal circumference,CNN,1,1,609,5.450023042001703
+C. Four inputs + nasal circumference,CNN,1,2,609,7.8384072500011825
+C. Four inputs + nasal circumference,CNN,1,3,609,4.132484291996661
+C. Four inputs + nasal circumference,CNN,1,4,609,5.308375291999255
+C. Four inputs + nasal circumference,CNN,2,0,609,8.964707958999497
+C. Four inputs + nasal circumference,CNN,2,1,609,8.200417167001433
+C. Four inputs + nasal circumference,CNN,2,2,609,8.923756332998892
+C. Four inputs + nasal circumference,CNN,2,3,609,2.740528083002573
+C. Four inputs + nasal circumference,CNN,2,4,609,2.6140441249990545
+C. Four inputs + nasal circumference,Logistic regression,0,0,6,0.0018001669996010605
+C. Four inputs + nasal circumference,Logistic regression,0,1,6,0.0014851250016363338
+C. Four inputs + nasal circumference,Logistic regression,0,2,6,0.0015215839994198177
+C. Four inputs + nasal circumference,Logistic regression,0,3,6,0.0011980830022366717
+C. Four inputs + nasal circumference,Logistic regression,0,4,6,0.0017978329997276887
+C. Four inputs + nasal circumference,Logistic regression,1,0,6,0.0012234169989824295
+C. Four inputs + nasal circumference,Logistic regression,1,1,6,0.0010535000001254957
+C. Four inputs + nasal circumference,Logistic regression,1,2,6,0.0009727500000735745
+C. Four inputs + nasal circumference,Logistic regression,1,3,6,0.001607666999916546
+C. Four inputs + nasal circumference,Logistic regression,1,4,6,0.0014344579976750538
+C. Four inputs + nasal circumference,Logistic regression,2,0,6,0.0011287089982943144
+C. Four inputs + nasal circumference,Logistic regression,2,1,6,0.0009775420003279578
+C. Four inputs + nasal circumference,Logistic regression,2,2,6,0.0012669589996221475
+C. Four inputs + nasal circumference,Logistic regression,2,3,6,0.0010257499998260755
+C. Four inputs + nasal circumference,Logistic regression,2,4,6,0.0009777909981494304
+C. Four inputs + nasal circumference,MLP,0,0,113,0.14177275000110967
+C. Four inputs + nasal circumference,MLP,0,1,113,0.15573404200040386
+C. Four inputs + nasal circumference,MLP,0,2,113,0.13040279199776705
+C. Four inputs + nasal circumference,MLP,0,3,113,0.16434416699848953
+C. Four inputs + nasal circumference,MLP,0,4,113,0.10923429100148496
+C. Four inputs + nasal circumference,MLP,1,0,113,0.12946479200036265
+C. Four inputs + nasal circumference,MLP,1,1,113,0.15373762500166777
+C. Four inputs + nasal circumference,MLP,1,2,113,0.13485570900229504
+C. Four inputs + nasal circumference,MLP,1,3,113,0.14725650000036694
+C. Four inputs + nasal circumference,MLP,1,4,113,0.13872437499958323
+C. Four inputs + nasal circumference,MLP,2,0,113,0.19569695900281658
+C. Four inputs + nasal circumference,MLP,2,1,113,0.10987733399815625
+C. Four inputs + nasal circumference,MLP,2,2,113,0.12817491600071662
+C. Four inputs + nasal circumference,MLP,2,3,113,0.1437413329986157
+C. Four inputs + nasal circumference,MLP,2,4,113,0.1756156670016935
+C. Four inputs + nasal circumference,QCNN,0,0,27,13.199461832999077
+C. Four inputs + nasal circumference,QCNN,0,1,27,14.593502833999082
+C. Four inputs + nasal circumference,QCNN,0,2,27,12.0549115419999
+C. Four inputs + nasal circumference,QCNN,0,3,27,16.967617292000796
+C. Four inputs + nasal circumference,QCNN,0,4,27,14.172612916998332
+C. Four inputs + nasal circumference,QCNN,1,0,27,21.633371165997232
+C. Four inputs + nasal circumference,QCNN,1,1,27,15.527902249999897
+C. Four inputs + nasal circumference,QCNN,1,2,27,31.638398375001998
+C. Four inputs + nasal circumference,QCNN,1,3,27,19.592432583001937
+C. Four inputs + nasal circumference,QCNN,1,4,27,14.182055624998611
+C. Four inputs + nasal circumference,QCNN,2,0,27,17.169808499998908
+C. Four inputs + nasal circumference,QCNN,2,1,27,8.243255290999514
+C. Four inputs + nasal circumference,QCNN,2,2,27,14.108474583001225
+C. Four inputs + nasal circumference,QCNN,2,3,27,19.150439083998208
+C. Four inputs + nasal circumference,QCNN,2,4,27,28.669747874999302
+C. Four inputs + nasal circumference,XGBoost,0,0,1284,0.02039212499948917
+C. Four inputs + nasal circumference,XGBoost,0,1,1356,0.022297166997304885
+C. Four inputs + nasal circumference,XGBoost,0,2,1350,0.019261416000517784
+C. Four inputs + nasal circumference,XGBoost,0,3,1312,0.019200957998691592
+C. Four inputs + nasal circumference,XGBoost,0,4,1370,0.019387124997592764
+C. Four inputs + nasal circumference,XGBoost,1,0,1350,0.019286208000266925
+C. Four inputs + nasal circumference,XGBoost,1,1,1378,0.019363667001016438
+C. Four inputs + nasal circumference,XGBoost,1,2,1298,0.018700583001191262
+C. Four inputs + nasal circumference,XGBoost,1,3,1358,0.019405999999435153
+C. Four inputs + nasal circumference,XGBoost,1,4,1246,0.018465582998032914
+C. Four inputs + nasal circumference,XGBoost,2,0,1384,0.02155937499992433
+C. Four inputs + nasal circumference,XGBoost,2,1,1340,0.019608375001553213
+C. Four inputs + nasal circumference,XGBoost,2,2,1388,0.01852258299913956
+C. Four inputs + nasal circumference,XGBoost,2,3,1402,0.018352708000747953
+C. Four inputs + nasal circumference,XGBoost,2,4,1342,0.018383833001280436

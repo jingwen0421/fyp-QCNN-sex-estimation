@@ -1,0 +1,11 @@
+Comparison,Model,Macro F1 gain,Std,Folds better,Folds,Wilcoxon p,Passes rule
+Nasal circumference added (C - A),CNN,0.022356186079168908,0.02624154827782129,12,15,0.0067138671875,True
+Nasal circumference added (C - A),Logistic regression,0.015997787152947352,0.02254876179426771,12,15,0.02154541015625,True
+Nasal circumference added (C - A),MLP,0.01987627812789606,0.016048422214468883,13,15,0.0006103515625,True
+Nasal circumference added (C - A),QCNN,0.015973143411963254,0.02137654082127753,11,15,0.011007912955186742,True
+Nasal circumference added (C - A),XGBoost,0.012754291142624512,0.016079773564757628,11,15,0.012451171875,True
+Orbital circumference added on top (B - C),CNN,0.043594288788682385,0.017459880985922483,15,15,6.103515625e-05,True
+Orbital circumference added on top (B - C),Logistic regression,0.05073893211258382,0.011857486403463386,15,15,6.103515625e-05,True
+Orbital circumference added on top (B - C),MLP,0.05410780633480989,0.014759695456988926,15,15,6.103515625e-05,True
+Orbital circumference added on top (B - C),QCNN,0.04105703500681634,0.01872161924368727,15,15,6.103515625e-05,True
+Orbital circumference added on top (B - C),XGBoost,0.05216736660471948,0.023167464228703086,15,15,6.103515625e-05,True
