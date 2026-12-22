@@ -268,7 +268,7 @@ let v=D.start.slice();try{const s=JSON.parse(localStorage.getItem('cranio_values
 const box=document.getElementById('inputs'),SIDES=['Ec-Dc','UMo-Lmo'];
 D.names.forEach((nm,k)=>{box.insertAdjacentHTML('beforeend',`<label class="inp" data-m="${L[k]}"><b>${L[k]}</b><div class="nm">${nm}<small>${SIDES.includes(D.codes[k])?'average of right and left · ':''}usual ${D.range[k][0].toFixed(0)}–${D.range[k][1].toFixed(0)} mm · ${D.codes[k]}</small></div>
  <div class="fld"><input id="in${k}" type="number" step="0.01" value="${v[k].toFixed(2)}"><span>mm</span></div></label>`);});
-document.querySelectorAll('.inp input').forEach((el,k)=>el.oninput=()=>{v[k]=el.value===''?NaN:+el.value;document.getElementById('vout').dataset.rec='';markStale();});
+document.querySelectorAll('.inp input').forEach((el,k)=>el.oninput=()=>{v[k]=el.value===''?NaN:+el.value;markStale();});
 // The overall orbital width and height are the averages of the right and left values, so either can be typed.
 D.codes.forEach((code,k)=>{if(!SIDES.includes(code))return;
  document.getElementById('in'+k).closest('.inp').insertAdjacentHTML('afterend',`<div class="rl" id="rl${k}" hidden><span></span>
@@ -278,7 +278,7 @@ D.codes.forEach((code,k)=>{if(!SIDES.includes(code))return;
  const [r,l]=document.querySelectorAll(`#rl${k} input`);
  // With only one side there is no average: empty the box, so an old value is never used by mistake.
  const fill=()=>{const both=+r.value>0&&+l.value>0;v[k]=both?(+r.value + +l.value)/2:NaN;
-  document.getElementById('in'+k).value=both?v[k].toFixed(2):'';document.getElementById('vout').dataset.rec='';markStale();};
+  document.getElementById('in'+k).value=both?v[k].toFixed(2):'';markStale();};
  r.oninput=l.oninput=fill;
  document.getElementById('in'+k).addEventListener('input',()=>{r.value=l.value='';});});
 document.getElementById('rltog').onclick=e=>{const open=document.getElementById('rl'+D.codes.indexOf(SIDES[0])).hidden;
@@ -318,7 +318,6 @@ function estimate(){
  const g=document.getElementById('eth').value,fq=D.models.find(m=>m.final);
  document.getElementById('f3').textContent=((g?fq.eth[g]:fq.mean)['Macro F1']*100).toFixed(1)+'%';
  document.getElementById('f3t').textContent=g?`QCNN macro F1 on ${g} test skulls`:'QCNN macro F1 on unseen test skulls';
- const rec=document.getElementById('vout').dataset.rec;if(rec)document.getElementById('vout').textContent+=` · recorded sex: ${rec}`;
  window.lastP=p;
 }
 
@@ -478,9 +477,9 @@ function drawWins(){document.getElementById('wins').innerHTML=MD.filter(m=>!m.fi
 document.getElementById('eth').insertAdjacentHTML('beforeend',Object.keys(D.models[0].eth).map(g=>`<option>${g}</option>`).join(''));
 document.getElementById('eth').onchange=estimate;
 if(D.records.length){const r=document.getElementById('records');
- r.innerHTML=`<select id="rec"><option value="">Load a record from your uploaded file…</option>${D.records.map((x,i)=>`<option value="${i}">${x.label}</option>`).join('')}</select>`;
+ r.innerHTML=`<select id="rec"><option value="">Load a case from your uploaded file…</option>${D.records.map((x,i)=>`<option value="${i}">${x.label}</option>`).join('')}</select>`;
  document.getElementById('rec').onchange=e=>{const x=D.records[+e.target.value];if(!x)return;v=x.values.slice();document.querySelectorAll('.rl input').forEach(i=>i.value='');
-  v.forEach((y,k)=>document.getElementById('in'+k).value=y.toFixed(2));document.getElementById('vout').dataset.rec=x.sex||'';estimate()}}
+  v.forEach((y,k)=>document.getElementById('in'+k).value=y.toFixed(2));estimate()}}
 /* ---------- ethnicity evidence (notebooks 26 and 30) ---------- */
 (function(){const E=D.ethnicity,pc=x=>(x*100).toFixed(1)+'%',lo=.6,hi=.9,X=x=>((x-lo)/(hi-lo)*100).toFixed(1)+'%';
  const sig=E.p<.05,drops=E.groups.map(g=>(g.acc-g.unseen)*100);

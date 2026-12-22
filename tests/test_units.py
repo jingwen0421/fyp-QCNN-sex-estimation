@@ -142,13 +142,11 @@ class BatchEstimation(unittest.TestCase):
         first = self.table.iloc[[0]]
         values = {name: float(first[name].iloc[0]) for name in self.model.inputs}
         self.assertAlmostEqual(batch.table["Model output"].iloc[0], self.model.predict(values).probability_male, places=4)
-        self.assertEqual(batch.agreement["Records"], 1042)
-        self.assertEqual(int(batch.confusion.to_numpy().sum()), 1042)
 
-    def test_case_numbers_are_never_copied(self):
-        columns = " ".join(self.estimate(self.table).table.columns).lower()
-        self.assertNotIn("autopsy", columns)
-        self.assertNotIn("no.", columns)
+    def test_only_measurements_and_estimates_are_kept(self):
+        # Recorded sex, ethnicity and case numbers in the file are neither used nor shown.
+        self.assertEqual(list(self.estimate(self.table).table.columns),
+                         ["Case", *self.model.inputs.values(), "Model output", "Estimated sex", "Outside training range"])
 
     def test_missing_column_is_reported(self):
         batch = self.estimate(self.table.drop(columns=["Rh-Ns Nasal Height"]))
@@ -190,13 +188,13 @@ class BatchEstimation(unittest.TestCase):
         table.loc[table.index[1], last] = 200.0
         batch = self.estimate(table)
         self.assertEqual(batch.skipped, 1)
-        self.assertEqual(list(batch.table["Record"]), [2, 3])
+        self.assertEqual(list(batch.table["Case"]), [2, 3])
         self.assertEqual(batch.table["Outside training range"].iloc[0], "D")
 
-    def test_file_without_recorded_sex_still_gets_estimates(self):
-        batch = self.estimate(self.table.drop(columns=["Gender"]).head(5))
-        self.assertEqual(len(batch.table), 5)
-        self.assertIsNone(batch.agreement)
+    def test_recorded_sex_does_not_change_the_estimates(self):
+        full = self.estimate(self.table.head(5))
+        without = self.estimate(self.table.head(5).drop(columns=["Gender", "Ethnicity"]))
+        self.assertTrue(full.table.equals(without.table))
 
     def test_batch_page_shows_the_results(self):
         from streamlit.testing.v1 import AppTest
@@ -208,7 +206,8 @@ class BatchEstimation(unittest.TestCase):
         app.run()
         self.assertFalse(app.exception)
         text = " ".join(str(m.value) for m in app.markdown)
-        self.assertIn("Agreement with the recorded sex", text)
+        self.assertIn("Cases estimated", text)
+        self.assertNotIn("recorded", text.lower())
 
 
 class AppErrorHandling(unittest.TestCase):

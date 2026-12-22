@@ -1,17 +1,15 @@
-"""Batch estimation: run the final QCNN on every record of an uploaded file.
+"""Batch estimation: run the final QCNN on every case of an uploaded file.
 
-Only the record number, recorded sex and ethnicity (if present), the four measurements and the
-estimate are kept. Other columns, such as case or autopsy numbers, are never copied into the results."""
+Only the case's row number, the four measurements and the estimate are kept. Other columns, such as recorded
+sex, ethnicity and case or autopsy numbers, are not used and never copied into the results."""
 
 from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, recall_score
 
 from craniolab.measurements import find_column
 
-SEX = {"M": "Male", "F": "Female"}
 # In the dataset the overall orbital width and height are exactly the averages of the right and left
 # values, so a file with only the two sides can still be estimated.
 SIDES = {"Ec-Dc Orbital Width": ("REc-RDc Right Orbital Width", "LEc-LDc Left Orbital Width"),
@@ -22,18 +20,9 @@ ALIASES = {"Rh-Ns Nasal Height": ("Rh-Ns Nasal Apperture Height", "Rh-Ns Nasal A
 
 @dataclass
 class Batch:
-    table: pd.DataFrame        # one row per record that could be estimated
-    skipped: int               # records with a missing or non-positive measurement
+    table: pd.DataFrame        # one row per case that could be estimated
+    skipped: int               # cases with a missing or non-positive measurement
     missing_columns: list      # model inputs the file has no column for
-    agreement: dict | None     # metrics against the recorded sex, if the file has one
-    confusion: pd.DataFrame | None
-
-
-def recorded_sex(table):
-    column = find_column(table, "Gender") or find_column(table, "Sex")
-    if column is None:
-        return None
-    return table[column].astype("string").str.strip().str.upper().str[:1].map(SEX)
 
 
 def input_values(table, name):
@@ -54,18 +43,12 @@ def estimate_file(table, model):
     found = {label: input_values(table, name) for name, label in model.inputs.items()}
     missing = [label for label, column in found.items() if column is None]
     if missing:
-        return Batch(pd.DataFrame(), len(table), missing, None, None)
+        return Batch(pd.DataFrame(), len(table), missing)
 
     values = pd.DataFrame(found)
     usable = values.notna().all(axis=1) & (values > 0).all(axis=1)
 
-    out = pd.DataFrame({"Record": np.arange(1, len(table) + 1)}, index=table.index)
-    sex = recorded_sex(table)
-    if sex is not None:
-        out["Recorded sex"] = sex
-    ethnicity = find_column(table, "Ethnicity")
-    if ethnicity is not None:
-        out["Ethnicity"] = table[ethnicity].astype("string").str.strip().str.title()
+    out = pd.DataFrame({"Case": np.arange(1, len(table) + 1)}, index=table.index)
     out = out.join(values.round(2))[usable]
 
     measured = values[usable].to_numpy(float)
@@ -75,16 +58,4 @@ def estimate_file(table, model):
     outside = (measured < model.low) | (measured > model.high)
     out["Outside training range"] = ["" if not row.any() else ", ".join("ABCD"[i] for i in np.flatnonzero(row)) for row in outside]
 
-    agreement = confusion = None
-    if sex is not None and out["Recorded sex"].notna().any():
-        known = out[out["Recorded sex"].notna()]
-        out["Agrees"] = np.where(out["Recorded sex"].isna(), "", np.where(out["Recorded sex"] == out["Estimated sex"], "Yes", "No"))
-        actual, estimated = known["Recorded sex"], known["Estimated sex"]
-        agreement = {"Records": len(known),
-                     "Macro F1": f1_score(actual, estimated, average="macro"),
-                     "Accuracy": accuracy_score(actual, estimated),
-                     "Female recall": recall_score(actual, estimated, pos_label="Female", zero_division=0),
-                     "Male recall": recall_score(actual, estimated, pos_label="Male", zero_division=0)}
-        labels = ["Female", "Male"]
-        confusion = pd.DataFrame(confusion_matrix(actual, estimated, labels=labels), index=labels, columns=labels)
-    return Batch(out.reset_index(drop=True), int((~usable).sum()), [], agreement, confusion)
+    return Batch(out.reset_index(drop=True), int((~usable).sum()), [])

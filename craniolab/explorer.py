@@ -17,7 +17,6 @@ from sklearn.metrics import accuracy_score, f1_score, recall_score, roc_auc_scor
 
 from craniolab import results
 from craniolab.batch import input_values
-from craniolab.measurements import find_column
 from craniolab.style import TEAL, missing
 
 TEMPLATE = Path(__file__).resolve().parent / "explorer.html"
@@ -178,20 +177,17 @@ def payload():
 
 
 def uploaded_records(table, inputs):
-    """Records of the uploaded file that have all four measurements, for the "load a record" list."""
+    """Cases of the uploaded file that have all four measurements, for the "load a case" list."""
     if table is None:
         return []
     columns = [input_values(table, name) for name in inputs]  # the same rules as the Batch page
     if any(column is None for column in columns):
         return []
     values = pd.concat(columns, axis=1)
-    sex = table[find_column(table, "Gender")].astype("string") if find_column(table, "Gender") else None
     records = []
-    for position, (index, row) in enumerate(values.iterrows(), start=1):
+    for position, (_, row) in enumerate(values.iterrows(), start=1):
         if row.notna().all() and (row > 0).all():
-            recorded = {"M": "Male", "F": "Female"}.get(str(sex[index]).strip().upper()[:1], "") if sex is not None else ""
-            records.append({"label": f"Record {position}" + (f" · recorded {recorded.lower()}" if recorded else ""),
-                            "values": [round(float(x), 2) for x in row], "sex": recorded})
+            records.append({"label": f"Case {position}", "values": [round(float(x), 2) for x in row]})
     return records
 
 

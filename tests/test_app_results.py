@@ -94,7 +94,7 @@ class SavedResults(unittest.TestCase):
         inputs = list(FinalQCNN().inputs)
         records = uploaded_records(read_upload(WORKBOOK.name, WORKBOOK.read_bytes()), inputs)
         self.assertEqual(len(records), 1042)
-        self.assertIn(records[0]["sex"], ("Female", "Male"))
+        self.assertEqual(set(records[0]), {"label", "values"})  # no recorded sex is shown
         self.assertEqual(uploaded_records(pd.DataFrame({"Gender": ["M"], "Age": [30]}), inputs), [])
         app = run_page("Estimate", cleaned_data=read_upload(WORKBOOK.name, WORKBOOK.read_bytes()))
         self.assertFalse(app.exception)

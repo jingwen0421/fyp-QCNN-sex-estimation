@@ -1,5 +1,4 @@
-"""Batch page: upload a measurement file, estimate every record with the final QCNN, and compare
-with the recorded sex when the file has it."""
+"""Batch page: upload a measurement file and estimate the sex of every case in it with the final QCNN."""
 
 from hashlib import sha256
 
@@ -8,10 +7,8 @@ import streamlit as st
 
 from craniolab import results
 from craniolab.batch import SIDES, estimate_file
-from craniolab.charts import count_bars
 from craniolab.measurements import read_upload
 from craniolab.style import missing
-from dataset import VERIFIED_WORKBOOKS
 
 LETTERS = "ABCD"
 AVERAGE = "average of right and left"
@@ -26,11 +23,6 @@ CSS = """<style>
 .cranio-result .facts div { display: grid; grid-template-columns: 110px 1fr; gap: .9rem; align-items: center; background: #FFFFFF1F; border-radius: 12px; padding: .75rem 1rem; }
 .cranio-result .facts b { font-size: 1.5rem; white-space: nowrap; }
 .cranio-result.empty { display: grid; place-items: center; text-align: center; min-height: 24rem; } .cranio-result.empty b { display: block; font-size: 1.5rem; margin-bottom: .4rem; }
-.cranio-scores { display: grid; gap: .5rem; margin: .3rem 0 1rem; } .cranio-scores div { display: flex; justify-content: space-between; border-bottom: 1px solid #D6E7E2; padding: .45rem 0; }
-.cranio-matrix { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: .3rem 0 1rem; }
-.cranio-matrix div { border-radius: 14px; padding: .7rem .9rem; } .cranio-matrix .hit { background: #0F766E; color: #FFFFFF; }
-.cranio-matrix .miss { background: #F1F5F4; color: #17433F; } .cranio-matrix b { display: block; font-size: 1.5rem; font-weight: 800; }
-.cranio-matrix small { font-size: .78rem; opacity: .85; }
 </style>"""
 
 
@@ -46,11 +38,10 @@ def render():
         file = st.file_uploader("Measurement file", type=["xls", "xlsx", "csv"], label_visibility="collapsed")
         items = "".join(f"<li><span><b>{LETTERS[i]}</b> {label}</span><small>{f"{AVERAGE} · " if name in SIDES else ""}{name.split()[0]} · mm</small></li>"
                         for i, (name, label) in enumerate(model.inputs.items()))
-        st.markdown(f'<ul class="cranio-list">{items}<li class="optional"><span>Gender and Ethnicity</span>'
-                    '<small>optional</small></li></ul>', unsafe_allow_html=True)
-        st.caption("The averages can also be given as right and left columns; the app averages them. "
-                   "Gender is not used for the estimate. If the file has it, the page also shows how often the estimate agrees.")
-        template = pd.DataFrame(columns=["Gender", "Ethnicity", *model.inputs])
+        st.markdown(f'<ul class="cranio-list">{items}</ul>', unsafe_allow_html=True)
+        st.caption("One row for each case. The averages can also be given as right and left columns; the app averages them. "
+                   "Other columns are ignored.")
+        template = pd.DataFrame(columns=list(model.inputs))
         st.download_button("Download CSV template", template.to_csv(index=False),
                            file_name="cranioLab_measurements.csv", mime="text/csv")
         if file is not None:
@@ -62,13 +53,13 @@ def render():
         if ready and batch.missing_columns:
             st.error("The file has no column for: " + ", ".join(batch.missing_columns) + ". Use the CSV template's headings. For orbital width or height, right and left columns also work.")
         elif ready:
-            show_result(batch, st.session_state.dataset_key)
+            show_result(batch)
         else:
-            st.markdown('<div class="cranio-result empty"><div><b>No file yet</b>Upload a file to estimate every record in it.</div></div>',
+            st.markdown('<div class="cranio-result empty"><div><b>No file yet</b>Upload a file to estimate many cases at once.</div></div>',
                         unsafe_allow_html=True)
     if ready:
         if not batch.missing_columns:
-            show_records(batch, st.session_state.dataset_key)
+            show_cases(batch, st.session_state.dataset_key)
         with st.expander("File checks"):
             show_checks(st.session_state.cleaned_data)
 
@@ -83,76 +74,47 @@ def load(file, model):
     except Exception as error:  # Excel readers raise their own error types for damaged files
         st.error(f"Could not read the file: {error}")
         return
-    with st.spinner(f"Estimating {len(table):,} records…"):
+    with st.spinner(f"Estimating {len(table):,} cases…"):
         st.session_state.batch = estimate_file(table, model)
     st.session_state.cleaned_data, st.session_state.dataset_key = table, key
 
 
-def show_result(batch, key):
+def show_result(batch):
     """The summary card, drawn like the result card of the Estimate page."""
     table = batch.table
     female = int((table["Estimated sex"] == "Female").sum())
     male, flagged = len(table) - female, int((table["Outside training range"] != "").sum())
     facts = []
-    if batch.agreement:
-        agree = int((table["Agrees"] == "Yes").sum())
-        facts.append((f"{agree:,} / {batch.agreement['Records']:,}", f"agree with the recorded sex ({batch.agreement['Accuracy']:.0%})"))
     facts.append((f"{flagged:,}", "outside the range seen in training" + (", less reliable" if flagged else "")))
     if batch.skipped:
         facts.append((f"{batch.skipped:,}", "skipped because a measurement is missing or not a positive number"))
     rows = "".join(f"<div><b>{value}</b><span>{text}</span></div>" for value, text in facts)
     split = (f'<div class="split"><i style="flex:{female};background:#F6C89F"></i><i style="flex:{male};background:#7FE0CC"></i></div>'
              f'<div class="ends"><span>Female {female:,}</span><span>Male {male:,}</span></div>') if len(table) else ""
-    st.markdown(f'<div class="cranio-result"><div>Records estimated</div><div class="count">{len(table):,}</div>{split}'
+    st.markdown(f'<div class="cranio-result"><div>Cases estimated</div><div class="count">{len(table):,}</div>{split}'
                 f'<div class="facts">{rows}</div></div>', unsafe_allow_html=True)
-    if key[1] in VERIFIED_WORKBOOKS:
-        st.info("This is the project dataset. The QCNN was trained on these records, so agreement here is higher "
-                "than on new skulls.")
 
 
-def show_agreement(batch):
-    a, c = batch.agreement, batch.confusion
-    st.markdown(f"#### Agreement with the recorded sex · {a['Records']:,} records")
-    scores, matrix = st.columns(2, gap="medium")
-    rows = "".join(f"<div><span>{name}</span><b>{a[name]:.1%}</b></div>" for name in ("Macro F1", "Accuracy", "Female recall", "Male recall"))
-    scores.markdown(f'<div class="cranio-scores">{rows}</div>', unsafe_allow_html=True)
-    cells = "".join(f'<div class="{"hit" if r == e else "miss"}"><b>{c.loc[r, e]:,}</b><small>recorded {r.lower()} → estimated {e.lower()}</small></div>'
-                    for r in c.index for e in c.columns)
-    matrix.markdown(f'<div class="cranio-matrix">{cells}</div>', unsafe_allow_html=True)
-
-
-def show_records(batch, key):
+def show_cases(batch, key):
     table = batch.table
-    st.markdown("#### Every record")
-    views = ["All", *(["Disagrees with recorded sex"] if "Agrees" in table else []), "Outside training range"]
-    view = st.segmented_control("Show", views,
+    st.markdown("#### Every case")
+    view = st.segmented_control("Show", ["All", "Female", "Male", "Outside training range"],
                                 default="All", key="batch_view", label_visibility="collapsed") or "All"
     shown = table
-    if view.startswith("Disagrees"):
-        shown = table[table["Agrees"] == "No"]
-    elif view.startswith("Outside"):
+    if view in ("Female", "Male"):
+        shown = table[table["Estimated sex"] == view]
+    elif view != "All":
         shown = table[table["Outside training range"] != ""]
-    measurements = [c for c in table.columns if c not in ("Record", "Recorded sex", "Ethnicity", "Model output",
-                                                          "Estimated sex", "Outside training range", "Agrees")]
+    measurements = [c for c in table.columns if c not in ("Case", "Model output", "Estimated sex", "Outside training range")]
     st.dataframe(shown, hide_index=True, width="stretch", height=min(420, 38 + 35 * max(len(shown), 1)), column_config={
         **{m: st.column_config.NumberColumn(f"{m} (mm)", format="%.2f") for m in measurements},
         "Model output": st.column_config.NumberColumn("Model output", help="0 = female, 1 = male; 0.5 is the cut-off",
                                                       format="%.2f")})
     st.download_button("Download estimates (CSV)", table.to_csv(index=False), type="primary",
                        file_name=f"cranioLab_estimates_{key[0].rsplit('.', 1)[0]}.csv", mime="text/csv")
-    if batch.agreement:
-        with st.expander("Agreement in detail"):
-            show_agreement(batch)
 
 
 def show_checks(data):
-    left, right = st.columns(2, gap="medium")
-    with left:
-        st.markdown("**Missing values per column**")
-        st.dataframe(data.isna().sum().rename("Missing").rename_axis("Column").reset_index(), hide_index=True, width="stretch")
-        st.metric("Duplicate rows", int(data.duplicated().sum()))
-    with right:
-        for column, title in (("Gender", "Sex"), ("Ethnicity", "Ethnicity")):
-            if column in data.columns:
-                st.markdown(f"**{title}**")
-                st.altair_chart(count_bars(data[column].value_counts(), title), width="stretch")
+    st.markdown("**Missing values per column**")
+    st.dataframe(data.isna().sum().rename("Missing").rename_axis("Column").reset_index(), hide_index=True, width="stretch")
+    st.metric("Duplicate rows", int(data.duplicated().sum()))
