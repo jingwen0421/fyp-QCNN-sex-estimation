@@ -7,8 +7,8 @@ import pandas as pd
 import streamlit as st
 
 from craniolab import results
-from craniolab.batch import SIDES, estimate_file
-from craniolab.measurements import read_upload
+from craniolab.batch import NOTES, SIDES, estimate_file
+from craniolab.measurements import LABELS, read_upload
 from craniolab.style import TEAL, missing
 
 LETTERS = "ABCD"
@@ -59,10 +59,10 @@ def render():
         needs = "".join(f"<div><b>{LETTERS[i]}</b><span>{label}<small>{'(right + left) ÷ 2 · ' if name in SIDES else ''}{name.split()[0]}</small></span></div>"
                         for i, (name, label) in enumerate(model.inputs.items()))
         st.markdown(f'<div class="cranio-needs">{needs}</div>', unsafe_allow_html=True)
-        st.markdown('<div class="cranio-tip">The averages can also be given as right and left columns; the app averages them. '
-                    'If only one side was measured, that side is used and the case is marked. '
+        st.markdown('<div class="cranio-tip">For orbital width and height, fill in the average <b>or</b> the right and left values; '
+                    'the app averages and checks them. If only one side was measured, that side is used and the case is marked. '
                     'Other columns are ignored.</div>', unsafe_allow_html=True)
-        template = pd.DataFrame(columns=list(model.inputs))
+        template = pd.DataFrame(columns=[label.replace("Overall", "Average") for label in LABELS.values()])
         st.download_button("Download CSV template", template.to_csv(index=False), icon=":material/download:",
                            file_name="cranioLab_measurements.csv", mime="text/csv")
         if file is not None:
@@ -72,7 +72,7 @@ def render():
     ready = batch is not None and st.session_state.get("cleaned_data") is not None
     with right:
         if ready and batch.missing_columns:
-            st.error("The file has no column for: " + ", ".join(batch.missing_columns) + ". Use the CSV template's headings. For orbital width or height, right or left columns also work.")
+            st.error("The file has no column for: " + ", ".join(batch.missing_columns) + ". Name it as in the CSV template. For orbital width or height, right and left columns also work.")
         else:
             with st.container(key="cranio_batch_result", height="stretch", vertical_alignment="center"):
                 if ready:
@@ -133,6 +133,9 @@ def show_result(batch):
     apart = int((table["Right and left very different"] != "").sum()) if total else 0
     if apart:
         facts.append((apart, "with very different right and left values: check for typing mistakes"))
+    unequal = int((table[NOTES[2]] != "").sum()) if total else 0
+    if unequal:
+        facts.append((unequal, "where the average does not match right and left: the average given was used"))
     if batch.skipped:
         facts.append((batch.skipped, "skipped: a measurement is missing or not a positive number"))
     rows = "".join(f"<div><b>{value:,}</b><span>{text}</span></div>" for value, text in facts)
@@ -142,8 +145,7 @@ def show_result(batch):
 
 def show_cases(batch, key):
     table = batch.table
-    measurements = [c for c in table.columns if c not in ("Case", "Model output", "Estimated sex", "Outside training range", "One side only",
-                                                                 "Right and left very different")]
+    measurements = [c for c in table.columns if c not in ("Case", "Model output", "Estimated sex", "Outside training range", *NOTES)]
     with st.container(border=True, key="cranio_inner_cases"):
         with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
             st.markdown('<div class="cranio-h">All cases</div>', unsafe_allow_html=True, width="content")
@@ -162,7 +164,7 @@ def show_cases(batch, key):
         # The estimate comes first and the letters are spelled out; the downloaded file keeps its own layout.
         names = dict(zip(LETTERS, measurements))
         shown = shown[["Case", "Estimated sex", "Model output", *measurements, "Outside training range",
-                       *[c for c in ("One side only", "Right and left very different") if (table[c] != "").any()]]].assign(
+                       *[c for c in NOTES if (table[c] != "").any()]]].assign(
             **{"Outside training range": shown["Outside training range"].map(
                 lambda letters: ", ".join(names[x] for x in letters.split(", ")) if letters else "")})
         styled = shown

@@ -18,6 +18,10 @@ SIDES = {"Ec-Dc Orbital Width": ("REc-RDc Right Orbital Width", "LEc-LDc Left Or
 # Other headings used for the same measurement (the updated workbook of 16 Dec 2026 names nasal height this way).
 ALIASES = {"Rh-Ns Nasal Height": ("Rh-Ns Nasal Apperture Height", "Rh-Ns Nasal Aperture Height")}
 
+# Notes on a case that is still estimated; the page and the downloaded file show these columns.
+NOTES = ["One side only", "Right and left very different", "Average does not match right and left"]
+AVERAGE_TOLERANCE = 0.1  # mm; averages rounded to one decimal can be 0.05 away
+
 
 @dataclass
 class Batch:
@@ -58,6 +62,14 @@ def input_values(table, name):
     return (None, None) if values is None else (values, sides)
 
 
+def side_values(table, name):
+    """The right and left values in the file, whether or not they were needed for the estimate."""
+    columns = [find_column(table, heading) for heading in SIDES.get(name, ())] or [None, None]
+    pair = pd.DataFrame({label: np.nan if column is None else numbers(table[column])
+                         for label, column in zip(("right", "left"), columns)}, index=table.index)
+    return pair.where(pair > 0)
+
+
 def only_side(sides):
     """"right" or "left" for each case where only that side was used, otherwise ""."""
     right, left = sides["right"].notna(), sides["left"].notna()
@@ -75,8 +87,11 @@ def estimate_file(table, model, side_limits=None):
     values = pd.DataFrame({label: column for label, (column, _) in found.items()})
     sides = pd.DataFrame({letter: only_side(pair) for letter, (_, pair) in zip("ABCD", found.values())})
     limits = [(side_limits or {}).get(name, np.inf) for name in model.inputs]
-    apart = pd.DataFrame({letter: ((pair["right"] - pair["left"]).abs().round(2) > limit)
-                          for letter, (_, pair), limit in zip("ABCD", found.values(), limits)})
+    given = [side_values(table, name) for name in model.inputs]
+    apart = pd.DataFrame({letter: (pair["right"] - pair["left"]).abs().round(2) > limit
+                          for letter, pair, limit in zip("ABCD", given, limits)})
+    unequal = pd.DataFrame({letter: (values[label] - pair.mean(axis=1, skipna=False)).abs().round(2) > AVERAGE_TOLERANCE
+                            for letter, pair, label in zip("ABCD", given, values.columns)})
     usable = values.notna().all(axis=1) & (values > 0).all(axis=1)
 
     out = pd.DataFrame({"Case": np.arange(1, len(table) + 1)}, index=table.index)
@@ -90,7 +105,7 @@ def estimate_file(table, model, side_limits=None):
     out["Outside training range"] = ["" if not row.any() else ", ".join("ABCD"[i] for i in np.flatnonzero(row)) for row in outside]
     out["One side only"] = [", ".join(f"{letter} ({side})" for letter, side in row.items() if side)
                             for row in sides[usable].to_dict("records")]
-    out["Right and left very different"] = [", ".join(letter for letter, far in row.items() if far)
-                                            for row in apart[usable].to_dict("records")]
+    for note, marks in ((NOTES[1], apart), (NOTES[2], unequal)):
+        out[note] = [", ".join(letter for letter, marked in row.items() if marked) for row in marks[usable].to_dict("records")]
 
     return Batch(out.reset_index(drop=True), int((~usable).sum()), [])

@@ -147,7 +147,7 @@ class BatchEstimation(unittest.TestCase):
         # Recorded sex, ethnicity and case numbers in the file are neither used nor shown.
         self.assertEqual(list(self.estimate(self.table).table.columns),
                          ["Case", *self.model.inputs.values(), "Model output", "Estimated sex", "Outside training range", "One side only",
-                          "Right and left very different"])
+                          "Right and left very different", "Average does not match right and left"])
 
     def test_missing_column_is_reported(self):
         batch = self.estimate(self.table.drop(columns=["Rh-Ns Nasal Height"]))
@@ -183,8 +183,36 @@ class BatchEstimation(unittest.TestCase):
         batch = estimate_file(rows, self.model, {width: 2.0, height: 2.0})
         self.assertEqual(list(batch.table["Right and left very different"]), ["", "A", "A"])  # the limit itself is fine
         self.assertEqual(batch.skipped, 0)  # still estimated
-        given = rows.assign(**{width: 42.0, height: 36.0})  # the sides are not used, so they are not checked
-        self.assertTrue((estimate_file(given, self.model, {width: 2.0, height: 2.0}).table["Right and left very different"] == "").all())
+        given = estimate_file(rows.assign(**{width: 43.0, height: 35.5}), self.model, {width: 2.0, height: 2.0}).table
+        self.assertEqual(list(given["Right and left very different"]), ["", "A", "A"])  # also checked when the average is given
+        self.assertEqual(list(given["Average does not match right and left"]), ["", "", "A"])  # 42.95 against 43.0 is only rounding
+
+    def test_everyday_headings_give_the_same_estimates(self):
+        from craniolab.batch import SIDES
+        from craniolab.measurements import LABELS
+        rows = self.table.head(20)
+        plain = rows[list(LABELS)].rename(columns=lambda name: LABELS[name].replace("Overall ", "") + " (mm)")
+        expected = list(self.estimate(rows).table["Model output"])
+        self.assertEqual(list(self.estimate(plain).table["Model output"]), expected)
+        sides_only = plain.drop(columns=["orbital width (mm)", "orbital height (mm)"])
+        for got, want in zip(self.estimate(sides_only).table["Model output"], expected):
+            self.assertAlmostEqual(got, want, places=3)
+
+    def test_similar_headings_are_not_guessed(self):
+        from craniolab.measurements import measurement_of, read_upload
+        for heading in ("Orbital Cf Orbital Circumference", "Orbital width index", "Orbital width (cm)", "Width",
+                        "LEc-LDc Orbital Width", "Right nasal width"):
+            self.assertIsNone(measurement_of(heading), heading)
+        with self.assertRaisesRegex(ValueError, "More than one column for nasal width"):
+            read_upload("a.csv", b"Nasal width,Nasal breadth\n26,27\n")
+
+    def test_template_can_be_filled_with_averages_or_with_right_and_left(self):
+        from craniolab.measurements import LABELS, read_upload
+        heading = ",".join(label.replace("Overall", "Average") for label in LABELS.values())
+        table = read_upload("a.csv", (heading + "\n42,,,36,,,26,32\n,43,41,,36.5,35.5,26,32\n").encode())
+        batch = self.estimate(table)
+        self.assertEqual(batch.skipped, 0)
+        self.assertEqual(batch.table["Model output"].nunique(), 1)
 
     def test_blank_overall_orbit_is_averaged_and_typing_mistakes_are_skipped(self):
         from craniolab.batch import SIDES
