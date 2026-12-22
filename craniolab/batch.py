@@ -11,7 +11,8 @@ import pandas as pd
 from craniolab.measurements import find_column
 
 # In the dataset the overall orbital width and height are exactly the averages of the right and left
-# values, so a file with only the two sides can still be estimated.
+# values, so a file with only the two sides can still be estimated. One side alone stands in for the
+# average, and the case is marked.
 SIDES = {"Ec-Dc Orbital Width": ("REc-RDc Right Orbital Width", "LEc-LDc Left Orbital Width"),
          "UMo-Lmo Orbital Height": ("RUMo-RLMo Right Orbital Height", "LUMo-LLMo Left Orbital Height")}
 # Other headings used for the same measurement (the updated workbook of 16 Dec 2026 names nasal height this way).
@@ -25,27 +26,57 @@ class Batch:
     missing_columns: list      # model inputs the file has no column for
 
 
+def numbers(column):
+    """A column as plain numbers; text that is not a number becomes a missing value."""
+    return pd.Series(pd.to_numeric(column, errors="coerce").to_numpy(dtype=float, na_value=np.nan), index=column.index)
+
+
+def not_measured(column):
+    """Cells left empty, or holding only spaces or a dash."""
+    return column.isna() | column.astype("string").str.strip().isin(["", "-", "–", "—"]).fillna(True).astype(bool)
+
+
 def input_values(table, name):
-    """One model input as numbers: its own column; where that is absent or blank, the average of right and left."""
+    """One model input as numbers, and the right and left values it was worked out from (blank where not used).
+
+    The input's own column is used first. Where that is absent or blank: the average of right and left, or
+    the one side that was measured. (None, None) if the file has no column for it."""
     column = next(filter(None, (find_column(table, n) for n in (name, *ALIASES.get(name, ())))), None)
-    values = None if column is None else pd.to_numeric(table[column], errors="coerce")
-    sides = [find_column(table, side) for side in SIDES.get(name, ())]
-    if sides and all(sides):
-        pair = table[sides].apply(pd.to_numeric, errors="coerce")
-        average = pair.where(pair > 0).mean(axis=1, skipna=False)  # both sides are needed for an average
-        blank = None if column is None else table[column].isna()
+    values = None if column is None else numbers(table[column])
+    sides = pd.DataFrame(np.nan, index=table.index, columns=["right", "left"])
+    columns = {label: find_column(table, heading) for label, heading in zip(("right", "left"), SIDES.get(name, ()))}
+    columns = {label: found for label, found in columns.items() if found}
+    if columns:
+        given = pd.DataFrame({label: ~not_measured(table[found]) for label, found in columns.items()})
+        pair = pd.DataFrame({label: numbers(table[found]) for label, found in columns.items()})
+        wrong = (given & ~(pair > 0)).any(axis=1)  # a typed value that is not a positive number is a mistake, not a blank
+        average = pair.mean(axis=1).mask(wrong)
+        blank = pd.Series(True, index=table.index) if column is None else not_measured(table[column])
         values = average if values is None else values.where(~blank, average)
-    return values
+        for label in columns:
+            sides[label] = pair[label].where(blank & ~wrong)
+    return (None, None) if values is None else (values, sides)
 
 
-def estimate_file(table, model):
-    """table: the uploaded file; model: craniolab.model.FinalQCNN."""
+def only_side(sides):
+    """"right" or "left" for each case where only that side was used, otherwise ""."""
+    right, left = sides["right"].notna(), sides["left"].notna()
+    return pd.Series(np.select([right & ~left, left & ~right], ["right", "left"], ""), index=sides.index)
+
+
+def estimate_file(table, model, side_limits=None):
+    """table: the uploaded file; model: craniolab.model.FinalQCNN; side_limits: for each orbital input, the
+    largest usual difference between right and left in mm (notebook 31)."""
     found = {label: input_values(table, name) for name, label in model.inputs.items()}
-    missing = [label for label, column in found.items() if column is None]
+    missing = [label for label, (values, _) in found.items() if values is None]
     if missing:
         return Batch(pd.DataFrame(), len(table), missing)
 
-    values = pd.DataFrame(found)
+    values = pd.DataFrame({label: column for label, (column, _) in found.items()})
+    sides = pd.DataFrame({letter: only_side(pair) for letter, (_, pair) in zip("ABCD", found.values())})
+    limits = [(side_limits or {}).get(name, np.inf) for name in model.inputs]
+    apart = pd.DataFrame({letter: ((pair["right"] - pair["left"]).abs().round(2) > limit)
+                          for letter, (_, pair), limit in zip("ABCD", found.values(), limits)})
     usable = values.notna().all(axis=1) & (values > 0).all(axis=1)
 
     out = pd.DataFrame({"Case": np.arange(1, len(table) + 1)}, index=table.index)
@@ -57,5 +88,9 @@ def estimate_file(table, model):
     out["Estimated sex"] = np.where(probability >= model.threshold, "Male", "Female")
     outside = (measured < model.low) | (measured > model.high)
     out["Outside training range"] = ["" if not row.any() else ", ".join("ABCD"[i] for i in np.flatnonzero(row)) for row in outside]
+    out["One side only"] = [", ".join(f"{letter} ({side})" for letter, side in row.items() if side)
+                            for row in sides[usable].to_dict("records")]
+    out["Right and left very different"] = [", ".join(letter for letter, far in row.items() if far)
+                                            for row in apart[usable].to_dict("records")]
 
     return Batch(out.reset_index(drop=True), int((~usable).sum()), [])

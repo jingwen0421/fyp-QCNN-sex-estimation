@@ -146,7 +146,8 @@ class BatchEstimation(unittest.TestCase):
     def test_only_measurements_and_estimates_are_kept(self):
         # Recorded sex, ethnicity and case numbers in the file are neither used nor shown.
         self.assertEqual(list(self.estimate(self.table).table.columns),
-                         ["Case", *self.model.inputs.values(), "Model output", "Estimated sex", "Outside training range"])
+                         ["Case", *self.model.inputs.values(), "Model output", "Estimated sex", "Outside training range", "One side only",
+                          "Right and left very different"])
 
     def test_missing_column_is_reported(self):
         batch = self.estimate(self.table.drop(columns=["Rh-Ns Nasal Height"]))
@@ -159,10 +160,33 @@ class BatchEstimation(unittest.TestCase):
         sides_only = self.estimate(self.table.head(20).drop(columns=list(SIDES)))
         self.assertEqual(sides_only.missing_columns, [])
         self.assertTrue(np.allclose(sides_only.table["Model output"], full.table["Model output"]))
-        without_left = self.table.head(20).drop(columns=list(SIDES) + ["LEc-LDc Left Orbital Width"])
-        self.assertEqual(self.estimate(without_left).missing_columns, ["Average orbital width"])
+        self.assertTrue((sides_only.table["One side only"] == "").all())
+        no_width = self.table.head(20).drop(columns=list(SIDES) + ["LEc-LDc Left Orbital Width", "REc-RDc Right Orbital Width"])
+        self.assertEqual(self.estimate(no_width).missing_columns, ["Average orbital width"])
 
-    def test_blank_overall_orbit_is_averaged_and_one_side_is_not_enough(self):
+    def test_one_side_alone_is_used_and_marked(self):
+        from craniolab.batch import SIDES
+        rows = self.table.head(20)
+        right = [pair[0] for pair in SIDES.values()]
+        left_only = self.estimate(rows.drop(columns=list(SIDES) + right))
+        self.assertEqual(left_only.missing_columns, [])
+        self.assertTrue((left_only.table["One side only"] == "A (left), B (left)").all())
+        as_average = rows.assign(**{name: rows[pair[1]] for name, pair in SIDES.items()})
+        self.assertTrue(np.allclose(left_only.table["Model output"], self.estimate(as_average).table["Model output"]))
+
+    def test_very_different_sides_are_marked(self):
+        from craniolab.batch import SIDES, estimate_file
+        width, height = SIDES
+        rows = self.table.head(3).drop(columns=list(SIDES)).copy()
+        rows[SIDES[width][0]], rows[SIDES[width][1]] = [44.0, 44.0, 30.0], [42.0, 41.9, 54.0]
+        rows[SIDES[height][0]], rows[SIDES[height][1]] = 36.0, 35.0
+        batch = estimate_file(rows, self.model, {width: 2.0, height: 2.0})
+        self.assertEqual(list(batch.table["Right and left very different"]), ["", "A", "A"])  # the limit itself is fine
+        self.assertEqual(batch.skipped, 0)  # still estimated
+        given = rows.assign(**{width: 42.0, height: 36.0})  # the sides are not used, so they are not checked
+        self.assertTrue((estimate_file(given, self.model, {width: 2.0, height: 2.0}).table["Right and left very different"] == "").all())
+
+    def test_blank_overall_orbit_is_averaged_and_typing_mistakes_are_skipped(self):
         from craniolab.batch import SIDES
         from craniolab.explorer import uploaded_records
         full = self.estimate(self.table.head(3))
@@ -173,7 +197,19 @@ class BatchEstimation(unittest.TestCase):
         self.assertTrue(np.allclose(filled.table["Model output"], full.table["Model output"]))
         self.assertEqual(len(uploaded_records(blank, list(self.model.inputs))), 3)
         blank.loc[blank.index[0], "LEc-LDc Left Orbital Width"] = np.nan
-        self.assertEqual(self.estimate(blank).skipped, 1)
+        one_side = self.estimate(blank)
+        self.assertEqual(one_side.skipped, 0)
+        self.assertEqual(list(one_side.table["One side only"]), ["A (right)", "", ""])
+        self.assertEqual(uploaded_records(blank, list(self.model.inputs))[0]["sides"][0][1], None)
+        for value, skipped in ((-5, 1), (0, 1), ("abc", 1), ("-", 0), (" ", 0)):  # a mistake is not a missing side
+            typed = blank.astype({"LEc-LDc Left Orbital Width": object})
+            typed.loc[typed.index[0], "LEc-LDc Left Orbital Width"] = value
+            for table in (typed, typed.astype({"LEc-LDc Left Orbital Width": "string"})):  # as an upload reads it
+                with self.subTest(value=value):
+                    result = self.estimate(table)
+                    self.assertEqual(result.skipped, skipped)
+                    if not skipped:
+                        self.assertEqual(result.table["One side only"].iloc[0], "A (right)")
 
     def test_updated_workbook_nasal_height_heading_is_accepted(self):
         full = self.estimate(self.table.head(20))
@@ -206,7 +242,7 @@ class BatchEstimation(unittest.TestCase):
         app.run()
         self.assertFalse(app.exception)
         text = " ".join(str(m.value) for m in app.markdown)
-        self.assertIn("Cases estimated", text)
+        self.assertIn("1,042 cases", text)
         self.assertNotIn("recorded", text.lower())
 
 

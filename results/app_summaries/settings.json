@@ -2,5 +2,9 @@
   "x_axis": "Rh-Ns Nasal Height",
   "y_axis": "Ec-Dc Orbital Width",
   "bin_mm": 1.0,
-  "records": 1042
+  "records": 1042,
+  "side_difference_mm": {
+    "Ec-Dc Orbital Width": 3.5,
+    "UMo-Lmo Orbital Height": 5.2
+  }
 }

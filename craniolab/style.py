@@ -51,7 +51,7 @@ button[data-variant="segmented_control"]:hover { color: #0F766E; border-color: #
 [data-testid="stFileUploaderDropzone"] { background: #EDF8F5; border: 1px dashed #8FC9BD; border-radius: 14px; padding: 1.15rem; }
 [class*="st-key-cranio_inner"] { background: #FFFFFF; border-color: #D6E7E2 !important; border-radius: 16px; }
 .st-key-cranio_inner_schema { background: #E8F5F1; }
-h1, h2, h3, h4 { color: #17433F; letter-spacing: -.01em; }
+h1, h2, h3, h4 { color: #17433F; letter-spacing: -.01em; font-family: "Plus Jakarta Sans", -apple-system, sans-serif !important; }
 [data-testid="stHeaderActionElements"] { display: none; }
 .cranio-kicker { font-size: .76rem; font-weight: 700; letter-spacing: .08em; color: #0F766E; }
 .cranio-title { margin: .15rem 0 .5rem; font-size: clamp(1.5rem, 2.6vw, 2rem); }

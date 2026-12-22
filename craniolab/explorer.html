@@ -40,7 +40,7 @@ main{padding:2px 2px 28px}
 .inp.warn .fld{border-color:var(--fem)}
 .rltog{border:0;background:none;color:var(--teal);font-size:14px;font-weight:600;cursor:pointer;padding:4px 8px;text-decoration:underline}
 .rl{display:grid;grid-template-columns:30px 1fr 1fr;gap:8px;align-items:center;padding:0 8px 8px} .rl[hidden]{display:none}
-.rl .fld small{padding-left:10px;font-size:13px;color:var(--muted)} .rl .fld input{font-size:15px;padding:6px 4px 6px 8px} .rl em{grid-column:2/-1;font-style:normal;font-size:13px;color:var(--muted)}
+.rl .fld small{padding-left:10px;font-size:13px;color:var(--muted)} .rl .fld input{font-size:15px;padding:6px 4px 6px 8px} .rl em{grid-column:2/-1;font-style:normal;font-size:13px;color:var(--muted)} .rl em.avg{font-size:15px;font-weight:600;color:var(--teal)} .rl em.one{color:#B45309}
 .row{display:flex;gap:10px;margin-top:12px} select{font-size:15px;padding:0 12px;border:1.5px solid #C9DED9;border-radius:10px;background:#fff;color:var(--ink)}
 .btn{flex:1;border:0;border-radius:10px;background:var(--teal);color:#fff;font-size:16.5px;font-weight:700;padding:12px;cursor:pointer;transition:.2s} .btn:hover{background:#0B5F58}
 .result{display:grid;gap:20px;padding:28px 30px;background:linear-gradient(135deg,#0F766E,#0B4F4A);color:#fff;border:0}
@@ -274,13 +274,23 @@ D.codes.forEach((code,k)=>{if(!SIDES.includes(code))return;
  document.getElementById('in'+k).closest('.inp').insertAdjacentHTML('afterend',`<div class="rl" id="rl${k}" hidden><span></span>
   <div class="fld"><small>Right</small><input type="number" step="0.01" aria-label="Right ${D.names[k].toLowerCase()}"><span>mm</span></div>
   <div class="fld"><small>Left</small><input type="number" step="0.01" aria-label="Left ${D.names[k].toLowerCase()}"><span>mm</span></div>
-  <em>${L[k]} = average of right and left. Fill in both.</em></div>`);
+  <em aria-live="polite"></em></div>`);
  const [r,l]=document.querySelectorAll(`#rl${k} input`);
- // With only one side there is no average: empty the box, so an old value is never used by mistake.
- const fill=()=>{const both=+r.value>0&&+l.value>0;v[k]=both?(+r.value + +l.value)/2:NaN;
-  document.getElementById('in'+k).value=both?v[k].toFixed(2):'';markStale();};
- r.oninput=l.oninput=fill;
- document.getElementById('in'+k).addEventListener('input',()=>{r.value=l.value='';});});
+ // Both sides give the average; one side alone stands in for it, with a note. Anything else empties the box, so an old value is never used by mistake.
+ const fill=()=>{const given=[r,l].filter(e=>e.value!=='');
+  v[k]=given.length&&given.every(e=>+e.value>0)?given.reduce((s,e)=>s+ +e.value,0)/given.length:NaN;
+  document.getElementById('in'+k).value=v[k]>0?v[k].toFixed(2):'';sideNote(k);markStale();};
+ r.oninput=l.oninput=fill;sideNote(k);
+ document.getElementById('in'+k).addEventListener('input',()=>{r.value=l.value='';sideNote(k);});});
+// "right" or "left" when only that side was typed, otherwise ''
+function oneSide(k){const [r,l]=[...document.querySelectorAll(`#rl${k} input`)].map(e=>e.value!=='');return r===l||r===undefined?'':r?'right':'left'}
+// How far apart the two typed sides are, if that is more than in 99% of the dataset (notebook 31), otherwise 0
+function sidesApart(k){const [r,l]=[...document.querySelectorAll(`#rl${k} input`)].map(e=>+e.value),gap=Math.round(Math.abs(r-l)*100)/100;return r>0&&l>0&&gap>D.sideLimit[k]?gap:0}
+// What the typed sides give, shown before the user estimates
+function sideNote(k){const em=document.querySelector(`#rl${k} em`),[r,l]=[...document.querySelectorAll(`#rl${k} input`)].map(e=>e.value),side=oneSide(k),ok=v[k]>0&&(r!==''||l!=='');
+ em.className=ok?(side||sidesApart(k)?'one':'avg'):'';
+ em.textContent=!ok?(r!==''||l!==''?'Enter a positive number.':`${L[k]} = average of right and left. One side also works.`):
+  side?`Only the ${side} side: ${v[k].toFixed(2)} mm is used as the average. Slightly less reliable.`:`Average = (${r} + ${l}) ÷ 2 = ${v[k].toFixed(2)} mm`+(sidesApart(k)?`. Right and left differ by ${sidesApart(k).toFixed(1)} mm: check for a typing mistake.`:'');}
 document.getElementById('rltog').onclick=e=>{const open=document.getElementById('rl'+D.codes.indexOf(SIDES[0])).hidden;
  SIDES.forEach(c=>document.getElementById('rl'+D.codes.indexOf(c)).hidden=!open);
  e.target.textContent=open?'Hide right and left entry':'Enter right and left orbits separately';};
@@ -295,10 +305,15 @@ function svgPlot(w,h,xd,yd,pad){const[l,t,b,r]=pad||[40,10,30,10];return{x:v=>l+
 function estimate(){
  const msg=document.getElementById('msg');msg.className='msg';msg.textContent='';
  const half=v.map((x,k)=>{const s=[...document.querySelectorAll(`#rl${k} input`)];return !(x>0)&&s.some(e=>e.value!=='')?L[k]:null}).filter(Boolean);
- if(half.length){msg.className='msg err';msg.textContent=`Enter both the right and the left value for ${half.join(' and ')}, or type the average directly.`;return}
+ if(half.length){msg.className='msg err';msg.textContent=`Enter a positive right or left value for ${half.join(' and ')}, or type the average directly.`;return}
  if(v.some(x=>!(x>0))){msg.className='msg err';msg.textContent='Enter a positive number for all four measurements first.';return}
  const out=v.map((x,k)=>x<D.range[k][0]||x>D.range[k][1]?L[k]:null).filter(Boolean);
- if(out.length){msg.className='msg warn';msg.textContent=`Outside the range seen in training: ${out.join(', ')}. The estimate is less reliable.`}
+ const notes=out.length?[`Outside the range seen in training: ${out.join(', ')}. The estimate is less reliable.`]:[];
+ const single=v.map((x,k)=>oneSide(k)?`${L[k]} (${oneSide(k)})`:null).filter(Boolean);
+ if(single.length)notes.push(`Only one side of the orbit given: ${single.join(', ')}. The estimate is slightly less reliable than with the average.`);
+ const apart=v.map((x,k)=>sidesApart(k)?`${L[k]} (${sidesApart(k).toFixed(1)} mm)`:null).filter(Boolean);
+ if(apart.length)notes.push(`Right and left are very different: ${apart.join(', ')}. Check for a typing mistake.`);
+ if(notes.length){msg.className='msg warn';msg.textContent=notes.join(' ')}
  try{localStorage.setItem('cranio_values',JSON.stringify(v))}catch(e){} v2=null;
  v.forEach((x,k)=>document.querySelector(`#in${k}`).closest('.inp').classList.toggle('warn',x<D.range[k][0]||x>D.range[k][1]));
  const z=zscore(v),p=qcnnZ(z),male=p>=.5;
@@ -478,7 +493,7 @@ document.getElementById('eth').insertAdjacentHTML('beforeend',Object.keys(D.mode
 document.getElementById('eth').onchange=estimate;
 if(D.records.length){const r=document.getElementById('records');
  r.innerHTML=`<select id="rec"><option value="">Load a case from your uploaded file…</option>${D.records.map((x,i)=>`<option value="${i}">${x.label}</option>`).join('')}</select>`;
- document.getElementById('rec').onchange=e=>{const x=D.records[+e.target.value];if(!x)return;v=x.values.slice();document.querySelectorAll('.rl input').forEach(i=>i.value='');
+ document.getElementById('rec').onchange=e=>{const x=D.records[+e.target.value];if(!x)return;v=x.values.slice();D.codes.forEach((c,k)=>{if(!SIDES.includes(c))return;const [r,l]=document.querySelectorAll(`#rl${k} input`);r.value=x.sides[k][0]??'';l.value=x.sides[k][1]??'';sideNote(k)});
   v.forEach((y,k)=>document.getElementById('in'+k).value=y.toFixed(2));estimate()}}
 /* ---------- ethnicity evidence (notebooks 26 and 30) ---------- */
 (function(){const E=D.ethnicity,pc=x=>(x*100).toFixed(1)+'%',lo=.6,hi=.9,X=x=>((x-lo)/(hi-lo)*100).toFixed(1)+'%';

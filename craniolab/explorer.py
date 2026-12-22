@@ -152,6 +152,7 @@ def _payload(stamps):
         "weights": np.asarray(model.weights, float).tolist(),
         "mean": model.scaler.mean_.tolist(), "scale": model.scaler.scale_.tolist(),
         "range": [settings["training_range"][n] for n in inputs],
+        "sideLimit": [grid_settings["side_difference_mm"].get(n) for n in inputs],
         "female": [round(float(ranges.loc[n, "Female average"]), 2) for n in inputs],
         "male": [round(float(ranges.loc[n, "Male average"]), 2) for n in inputs],
         "start": [round(float(ranges.loc[n, "Male average"]), 2) for n in inputs],  # first values shown
@@ -181,13 +182,16 @@ def uploaded_records(table, inputs):
     if table is None:
         return []
     columns = [input_values(table, name) for name in inputs]  # the same rules as the Batch page
-    if any(column is None for column in columns):
+    if any(numbers is None for numbers, _ in columns):
         return []
-    values = pd.concat(columns, axis=1)
+    values = pd.concat([numbers for numbers, _ in columns], axis=1)
+    # The right and left values an average was worked out from; null where the file gave the average itself.
+    sides = [pair.round(2).astype(object).where(pair.notna(), None).values.tolist() for _, pair in columns]
     records = []
     for position, (_, row) in enumerate(values.iterrows(), start=1):
         if row.notna().all() and (row > 0).all():
-            records.append({"label": f"Case {position}", "values": [round(float(x), 2) for x in row]})
+            records.append({"label": f"Case {position}", "values": [round(float(x), 2) for x in row],
+                            "sides": [pair[position - 1] for pair in sides]})
     return records
 
 
