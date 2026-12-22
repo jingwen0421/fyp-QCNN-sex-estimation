@@ -273,6 +273,50 @@ class BatchEstimation(unittest.TestCase):
         self.assertIn("1,042 cases", text)
         self.assertNotIn("recorded", text.lower())
 
+    def test_other_file_layouts_give_the_same_estimate(self):
+        import io
+        from craniolab.measurements import read_upload
+        heading, row = "Orbital width,Orbital height,Nasal width,Nasal height\n", "42.5,36,26,32\n"
+        expected = self.estimate(read_upload("a.csv", (heading + row).encode())).table["Model output"].tolist()
+        files = {
+            "semicolons": (heading + row).replace(",", ";").encode(),
+            "semicolons and decimal commas": (heading.replace(",", ";") + "42,5;36,0;26,0;32,0\n").encode(),
+            "tabs, saved as Unicode text": (heading + row).replace(",", "\t").encode("utf-16"),
+            "accents in an older encoding": ("Name," + heading + "Zoë," + row).encode("cp1252"),
+            "title and blank line above": ("Skull study: nasal width and more\n\n" + heading + row).encode(),
+            "units typed in": (heading + "42.5 mm,36mm,26 MM,32 mm.\n").encode(),
+            "separator at the end of each row": (heading + row.replace("\n", ",\n")).encode(),
+        }
+        for name, contents in files.items():
+            with self.subTest(name):
+                batch = self.estimate(read_upload("a.csv", contents))
+                self.assertEqual((batch.missing_columns, batch.skipped), ([], 0))
+                self.assertEqual(batch.table["Model output"].tolist(), expected)
+        table = read_upload("a.csv", (heading + row).encode())
+        for title_rows in (0, 3):
+            with self.subTest("Excel, second sheet", title_rows=title_rows):
+                file = io.BytesIO()
+                with pd.ExcelWriter(file) as workbook:
+                    pd.DataFrame({"Notes": ["measured in 2026"]}).to_excel(workbook, sheet_name="Info", index=False)
+                    table.to_excel(workbook, sheet_name="Data", index=False, startrow=title_rows)
+                    if title_rows:
+                        workbook.sheets["Data"].cell(1, 1, "Skull measurements")
+                self.assertEqual(self.estimate(read_upload("a.xlsx", file.getvalue())).table["Model output"].tolist(), expected)
+
+    def test_rows_that_do_not_fit_the_headings(self):
+        from craniolab.measurements import read_upload
+        heading = b"Orbital width,Orbital height,Nasal width,Nasal height\n"
+        table = read_upload("a.csv", heading + b"42,36,26,32\n40,35,25,29,\n41,35,25,30,,\n")
+        self.assertEqual(table["Orbital width"].tolist(), [42, 40, 41])
+        self.assertEqual(table["Nasal height"].tolist(), [32, 29, 30])
+        with self.assertRaisesRegex(ValueError, "Case 2 has more values"):
+            read_upload("a.csv", heading + b"42,36,26,32\n42,5,36,26,32\n")
+
+    def test_values_in_other_units_are_not_taken_as_millimetres(self):
+        from craniolab.measurements import read_upload
+        batch = self.estimate(read_upload("a.csv", b"Orbital width,Orbital height,Nasal width,Nasal height\n4.2 cm,36,26,32\n"))
+        self.assertEqual((len(batch.table), batch.skipped), (0, 1))
+
     def test_skipped_cases_say_which_and_why(self):
         from craniolab.measurements import read_upload
         table = read_upload("a.csv", b"Orbital width,Right orbital height,Left orbital height,Nasal width,Nasal height\n"

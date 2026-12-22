@@ -1,7 +1,9 @@
 """Measurement names and reading an uploaded measurement file."""
 
+import csv
 import re
-from io import BytesIO
+from io import BytesIO, StringIO
+from itertools import islice
 
 import pandas as pd
 
@@ -51,19 +53,74 @@ def find_column(table, name):
     return matches[0] if matches else None
 
 
-def read_upload(name, contents):
-    """Read a CSV or Excel upload (the "Raw Data" sheet if there is one) and tidy headings and text."""
-    buffer = BytesIO(contents)
-    if name.lower().endswith(".csv"):
-        table = pd.read_csv(buffer)
+HEADING_ROWS = 20  # how far down a file the headings are looked for, below any title or notes
+
+
+def headings_found(cells):
+    """How many of the four measurements (either side or the average) a row of cells has headings for."""
+    names = {measurement_of(cell) for cell in cells if isinstance(cell, str)} - {None}
+    return len({frozenset(name.casefold().split()[1:]) - {"right", "left"} for name in names})
+
+
+def read_csv_upload(contents):
+    """A CSV separated by commas, semicolons or tabs, in any encoding Excel saves, with or without a title above."""
+    if contents.startswith((b"\xff\xfe", b"\xfe\xff")):
+        text = contents.decode("utf-16")
     else:
-        with pd.ExcelFile(buffer, engine="calamine") as workbook:
-            sheet = "Raw Data" if "Raw Data" in workbook.sheet_names else 0
-            table = pd.read_excel(workbook, sheet_name=sheet)
+        try:
+            text = contents.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            text = contents.decode("cp1252", errors="replace")
+    best, separator, above = 0, ",", 0  # as an ordinary CSV unless headings are found another way
+    for mark in ",;\t":
+        for number, row in enumerate(islice(csv.reader(StringIO(text, newline=""), delimiter=mark), HEADING_ROWS)):
+            if headings_found(row) > best:
+                best, separator, above = headings_found(row), mark, number
+    rows = [row for row in csv.reader(StringIO(text, newline=""), delimiter=separator)][above:]
+    rows = [row for row in rows if row]  # blank lines
+    if not rows:
+        raise ValueError("The file contains no measurement records.")
+    # Values are kept under their own headings: an empty cell at the end of a row is dropped, but a row with
+    # more values than headings (such as 42,5 in a file separated by commas) cannot be matched to them.
+    width = len(rows[0])
+    for number, row in enumerate(rows[1:], 1):
+        if any(cell.strip() for cell in row[width:]):
+            raise ValueError(f"Case {number} has more values than there are column headings. "
+                             "Check it for an extra separator, or a decimal comma such as 42,5.")
+    tidy = StringIO(newline="")
+    csv.writer(tidy).writerows(row[:width] for row in rows)
+    tidy.seek(0)
+    return pd.read_csv(tidy)
+
+
+def read_excel_upload(contents):
+    """The first sheet with the most measurements ("Raw Data" before the others), with or without a title above."""
+    with pd.ExcelFile(BytesIO(contents), engine="calamine") as workbook:
+        sheets = sorted(workbook.sheet_names, key=lambda sheet: sheet != "Raw Data")
+        best, chosen, above = 0, sheets[0], 0
+        for sheet in sheets:
+            top = pd.read_excel(workbook, sheet_name=sheet, header=None, nrows=HEADING_ROWS)
+            for row, cells in enumerate(top.itertuples(index=False)):
+                if headings_found(cells) > best:
+                    best, chosen, above = headings_found(cells), sheet, row
+        return pd.read_excel(workbook, sheet_name=chosen, skiprows=above)
+
+
+def plain_values(column):
+    """Measurements typed as "42 mm" or "42,5" as plain numbers in text; anything else is left as it is."""
+    return (column.str.replace(r"\s*mm\.?$", "", regex=True, case=False)
+                  .str.replace(r"^(\d+),(\d+)$", r"\1.\2", regex=True))
+
+
+def read_upload(name, contents):
+    """Read a CSV or Excel upload and tidy headings and text."""
+    table = read_csv_upload(contents) if name.lower().endswith(".csv") else read_excel_upload(contents)
 
     table.columns = table.columns.astype(str).str.replace(r"\s+", " ", regex=True).str.strip()
     for column in table.select_dtypes(include=["object", "string"]).columns:
         table[column] = table[column].astype("string").str.strip()
+        if measurement_of(column):
+            table[column] = plain_values(table[column])
 
     if table.empty:
         raise ValueError("The file contains no measurement records.")
