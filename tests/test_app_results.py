@@ -38,10 +38,12 @@ class SavedResults(unittest.TestCase):
         cls.data = explorer.payload()
 
     def test_every_page_renders(self):
-        for name in ("Estimate", "Model", "Comparison", "Batch"):
+        for name in ("Estimate", "Batch"):
             with self.subTest(page=name):
                 app = run_page(name)
                 self.assertFalse(app.exception, f"{name} raised {app.exception}")
+                tabs = [b.label for b in app.button if (b.key or "").startswith("nav_")]
+                self.assertEqual(tabs, ["Estimate", "Batch estimate"])
 
     def test_comparison_shows_final_qcnn_and_classical_models(self):
         shown = {m["name"]: m for m in self.data["models"]}

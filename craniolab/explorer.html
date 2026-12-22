@@ -16,9 +16,9 @@ main{padding:2px 2px 28px}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;transition:transform .25s,box-shadow .25s}
 .card:hover{transform:translateY(-2px);box-shadow:0 10px 28px #0F766E12}
-.screen.on .card,.screen.on .tile,.screen.on .ai{animation:rise .55s cubic-bezier(.2,.9,.3,1) both}
-.screen.on .tile:nth-child(2),.screen.on .ai:nth-child(2){animation-delay:.06s} .screen.on .tile:nth-child(3),.screen.on .ai:nth-child(3){animation-delay:.12s}
-.screen.on .tile:nth-child(4),.screen.on .ai:nth-child(4){animation-delay:.18s} .screen.on .tile:nth-child(5){animation-delay:.24s}
+.screen.on .card,.screen.on .tile{animation:rise .55s cubic-bezier(.2,.9,.3,1) both}
+.screen.on .tile:nth-child(2){animation-delay:.06s} .screen.on .tile:nth-child(3){animation-delay:.12s}
+.screen.on .tile:nth-child(4){animation-delay:.18s} .screen.on .tile:nth-child(5){animation-delay:.24s}
 .g3 .card:nth-child(2),.g3b .card:nth-child(2){animation-delay:.1s} .g3b .card{animation-delay:.2s} .g3b .card:nth-child(2){animation-delay:.28s} .g3b .card:nth-child(3){animation-delay:.36s}
 .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:0}
 .edot.sh1,.lg.sh1{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)} .edot.sh2,.lg.sh2{border-radius:3px}
@@ -30,7 +30,7 @@ main{padding:2px 2px 28px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);margin-top:8px} .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
 
 /* ---------- page 1 ---------- */
-.p1{display:grid;grid-template-columns:430px 1fr;gap:20px;align-items:start}
+.p1{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 .skull{height:300px;background:#FBFCFB;border-radius:12px;margin-bottom:10px} .skull svg{width:100%;height:100%}
 .inp{display:grid;grid-template-columns:30px 1fr 120px;gap:12px;align-items:center;padding:7px 8px;border-radius:12px;transition:.2s}
 .inp.on{background:var(--mint)} .inp > b{width:30px;height:30px;border-radius:9px;background:var(--teal);color:#fff;display:grid;place-items:center}
@@ -40,27 +40,15 @@ main{padding:2px 2px 28px}
 .inp.warn .fld{border-color:var(--fem)}
 .rltog{border:0;background:none;color:var(--teal);font-size:14px;font-weight:600;cursor:pointer;padding:4px 8px;text-decoration:underline}
 .rl{display:grid;grid-template-columns:30px 1fr 1fr;gap:8px;align-items:center;padding:0 8px 8px} .rl[hidden]{display:none}
-.rl .fld input{font-size:15px;padding:6px 4px 6px 8px} .rl em{grid-column:2/-1;font-style:normal;font-size:13px;color:var(--muted)}
+.rl .fld small{padding-left:10px;font-size:13px;color:var(--muted)} .rl .fld input{font-size:15px;padding:6px 4px 6px 8px} .rl em{grid-column:2/-1;font-style:normal;font-size:13px;color:var(--muted)}
 .row{display:flex;gap:10px;margin-top:12px} select{font-size:15px;padding:0 12px;border:1.5px solid #C9DED9;border-radius:10px;background:#fff;color:var(--ink)}
 .btn{flex:1;border:0;border-radius:10px;background:var(--teal);color:#fff;font-size:16.5px;font-weight:700;padding:12px;cursor:pointer;transition:.2s} .btn:hover{background:#0B5F58}
-.result{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:center;background:linear-gradient(135deg,#0F766E,#0B4F4A);color:#fff;border:0}
+.result{display:grid;gap:20px;padding:28px 30px;background:linear-gradient(135deg,#0F766E,#0B4F4A);color:#fff;border:0}
 .result.fem{background:linear-gradient(135deg,#B45309,#7C3A06)}
 .gauge svg{width:100%} .verdict{font-size:52px;font-weight:800;letter-spacing:-.02em;line-height:1} .vsub{font-size:15px;opacity:.9;margin-top:4px}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px} .facts div{background:#ffffff1f;border-radius:12px;padding:10px 12px}
-.facts b{display:block;font-size:26px} .facts span{font-size:13.5px;opacity:.9}
+.facts{display:grid;gap:10px;margin-top:22px} .facts div{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;background:#ffffff1f;border-radius:12px;padding:12px 16px}
+.facts b{font-size:24px;white-space:nowrap} .facts span{font-size:14.5px;opacity:.95}
 .needle{transition:transform .9s cubic-bezier(.3,1.4,.5,1);transform-origin:150px 150px}
-.acc{margin-top:16px;display:flex;flex-direction:column;gap:10px}
-.ai{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:.25s}
-.ai.open{border-color:#9FD3C7;box-shadow:0 4px 18px #0F766E14}
-.ah{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;font-weight:600;font-size:16.5px}
-.ah .ic{width:34px;height:34px;border-radius:10px;background:var(--mint);display:grid;place-items:center;font-size:17px}
-.ah small{font-weight:500;color:var(--muted);font-size:14px;margin-left:auto;margin-right:8px} .ah::after{content:"›";font-size:22px;color:var(--muted);transition:.25s}
-.ai.open .ah::after{transform:rotate(90deg)}
-.ab{max-height:0;transition:max-height .45s ease;overflow:hidden} .ai.open .ab{max-height:440px} .ab > div{padding:0 18px 18px}
-.hb{display:grid;grid-template-columns:150px 1fr 60px;gap:12px;align-items:center;margin:9px 0;font-size:15px}
-.htrack{position:relative;height:16px;background:#F1F5F4;border-radius:8px} .htrack:before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1.5px solid #9FB5B0}
-.hbar{position:absolute;top:0;height:100%;border-radius:8px;transition:all .7s cubic-bezier(.3,1,.4,1)}
-
 /* ---------- page 2 ---------- */
 .seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:16px}
 .seg a{padding:8px 18px;border-radius:9px;font-weight:600;cursor:pointer;color:var(--muted);transition:.2s} .seg a.on{background:var(--mint);color:var(--ink)}
@@ -162,13 +150,8 @@ main{padding:2px 2px 28px}
 .title small .seg{margin-top:6px !important}
 .erow{grid-template-columns:165px 1fr} .erow span,.wl span,.mrow span{white-space:nowrap}
 .g3 .card,.g3b .card,.two .card{min-width:0} .p1 > div{min-width:0}
-.result{grid-template-columns:minmax(0,300px) minmax(0,1fr)}
+.result .gauge{width:min(100%,380px);margin:0 auto}
 @media (max-width:1250px){
- .p1{grid-template-columns:360px minmax(0,1fr)}
- .result{grid-template-columns:170px minmax(0,1fr);gap:18px;padding:18px}
- .verdict{font-size:42px} .facts{grid-template-columns:1fr;gap:6px;margin-top:10px}
- .facts div{display:flex;gap:10px;align-items:baseline;padding:6px 10px} .facts b{font-size:20px;min-width:62px} .facts span{font-size:13px}
- .ah small{display:none} .hb{grid-template-columns:130px 1fr 52px;font-size:14px}
  .tiles .v{font-size:27px} .wl{grid-template-columns:150px 1fr 46px}
  .panel{grid-template-columns:1fr 1fr;gap:20px;padding:18px}
  .sl2{grid-template-columns:repeat(2,1fr) auto} .reset{grid-row:1/3;grid-column:3}
@@ -183,12 +166,12 @@ main{padding:2px 2px 28px}
 .eth .bar i{position:absolute;top:0;bottom:0;background:#9ED9CC;border-radius:6px} .eth .bar u{position:absolute;top:-3px;width:4px;height:16px;background:var(--teal);border-radius:2px}
 .eth .notes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px} .eth .notes div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14.5px;color:var(--ink)}
 @media (max-width:900px){.eth .notes{grid-template-columns:1fr} .eth .bar{display:none}}
-.result.stale,.acc.stale{opacity:.4;filter:grayscale(.7)} .result,.acc{transition:opacity .25s,filter .25s} .msg.err{background:#FDECEC;color:#9B1C1C} .msg.warn{background:#FFF4E5;color:#8A4B08}
+.result.stale{opacity:.4;filter:grayscale(.7)} .result{transition:opacity .25s,filter .25s} .msg.err{background:#FDECEC;color:#9B1C1C} .msg.warn{background:#FFF4E5;color:#8A4B08}
 #records select{width:100%;height:42px;margin:0 0 8px}
 #eth,#age{flex:1;min-width:0;height:42px} #age{font-size:15px;padding:0 12px;border:1.5px solid #C9DED9;border-radius:10px;background:#fff;color:var(--ink);outline:none} #age:focus{border-color:var(--teal2);box-shadow:0 0 0 4px #14B8A633}
 
 @media (max-width:900px){
- .p1,.g3,.g3b,.two,.panel,.result{grid-template-columns:minmax(0,1fr)} .result .gauge{max-width:300px;margin:0 auto}
+ .p1,.g3,.g3b,.two,.panel{grid-template-columns:minmax(0,1fr)}
  .tiles{grid-template-columns:repeat(2,1fr)} .tiles .tile:first-child{grid-column:1/-1}
  .sl2{grid-template-columns:1fr} .reset{grid-row:auto;grid-column:auto} .xhead{flex-wrap:wrap}
  .mrow{grid-template-columns:130px 1fr 60px} .axis{margin-left:142px;margin-right:72px} .erow{grid-template-columns:140px 1fr}
@@ -199,25 +182,18 @@ main{padding:2px 2px 28px}
 
 <!-- ================= PAGE 1 ================= -->
 <section class="screen" id="p1"><div class="p1">
- <div class="card"><div class="title"><span class="n">1</span>Enter four measurements</div>
+ <div class="card"><div class="title">Enter four measurements</div>
   <div class="skull">__SKULL__</div><div id="records"></div><div id="inputs"></div><button class="rltog" id="rltog" type="button">Enter right and left orbits separately</button><div class="msg" id="msg"></div>
   <div class="row"><select id="eth"><option value="">Ethnicity (optional)</option></select>
   <input id="age" type="number" min="0" max="120" step="1" placeholder="Age (optional)" title="Kept with the case details; the estimate uses the four measurements"></div>
   <div class="row"><button class="btn" id="go">Estimate sex</button></div></div>
  <div>
-  <div class="card result" id="result"><div class="gauge"><svg viewBox="0 0 300 170"><path d="M20 150A130 130 0 0 1 280 150" fill="none" stroke="#ffffff33" stroke-width="22" stroke-linecap="round"/>
+  <div class="card result" id="result"><div class="gauge"><svg viewBox="-12 0 324 188"><path d="M20 150A130 130 0 0 1 280 150" fill="none" stroke="#ffffff33" stroke-width="22" stroke-linecap="round"/>
    <path d="M20 150A130 130 0 0 1 150 20" fill="none" stroke="#F6C89F" stroke-width="22" stroke-linecap="round" opacity=".9"/><path d="M150 20A130 130 0 0 1 280 150" fill="none" stroke="#7FE0CC" stroke-width="22" stroke-linecap="round" opacity=".9"/>
    <g class="needle" id="needle"><line x1="150" y1="150" x2="150" y2="40" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g><circle cx="150" cy="150" r="11" fill="#fff"/>
-   <text x="22" y="168" fill="#fff" font-size="15">Female</text><text x="278" y="168" fill="#fff" font-size="15" text-anchor="end">Male</text></svg></div>
+   <text x="20" y="182" fill="#fff" font-size="15" text-anchor="middle">Female</text><text x="280" y="182" fill="#fff" font-size="15" text-anchor="middle">Male</text></svg></div>
    <div><div class="vsub">Estimated sex</div><div class="verdict" id="verdict"></div><div class="vsub" id="vout"></div>
     <div class="facts"><div><b id="f1"></b><span id="f1t"></span></div><div><b id="f2"></b><span id="f2t">of the skulls with a similar A and D are male</span></div><div><b id="f3"></b><span id="f3t"></span></div></div></div></div>
-  <div class="title" style="margin-top:22px"><span class="n">2</span>Why this result? <small>click to explore</small></div>
-  <div class="acc" id="acc">
-   <div class="ai open"><div class="ah"><span class="ic">⇆</span>Which measurement pushed the result<small>effect of each value</small></div><div class="ab"><div id="why1"></div></div></div>
-   <div class="ai"><div class="ah"><span class="ic">⁘</span>Where this skull sits among 1,042<small>similar skulls</small></div><div class="ab"><div id="why2"></div></div></div>
-   <div class="ai"><div class="ah"><span class="ic">∿</span>What if one measurement changed<small>where the answer flips</small></div><div class="ab"><div id="why3"></div></div></div>
-   <div class="ai"><div class="ah"><span class="ic">✓</span>How reliable is an output of this size<small>from the test results</small></div><div class="ab"><div id="why4"></div></div></div>
-  </div>
  </div></div></section>
 
 <!-- ================= PAGE 2 ================= -->
@@ -289,43 +265,44 @@ document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>location.hash=a.data
 
 /* ---------- page 1 ---------- */
 let v=D.start.slice();try{const s=JSON.parse(localStorage.getItem('cranio_values'));if(Array.isArray(s)&&s.length==4&&s.every(x=>x>0))v=s}catch(e){}
-const box=document.getElementById('inputs');
-D.names.forEach((nm,k)=>{box.insertAdjacentHTML('beforeend',`<label class="inp" data-m="${L[k]}"><b>${L[k]}</b><div class="nm">${nm}<small>usual ${D.range[k][0].toFixed(0)}–${D.range[k][1].toFixed(0)} mm · ${D.codes[k]}</small></div>
+const box=document.getElementById('inputs'),SIDES=['Ec-Dc','UMo-Lmo'];
+D.names.forEach((nm,k)=>{box.insertAdjacentHTML('beforeend',`<label class="inp" data-m="${L[k]}"><b>${L[k]}</b><div class="nm">${nm}<small>${SIDES.includes(D.codes[k])?'average of right and left · ':''}usual ${D.range[k][0].toFixed(0)}–${D.range[k][1].toFixed(0)} mm · ${D.codes[k]}</small></div>
  <div class="fld"><input id="in${k}" type="number" step="0.01" value="${v[k].toFixed(2)}"><span>mm</span></div></label>`);});
 document.querySelectorAll('.inp input').forEach((el,k)=>el.oninput=()=>{v[k]=el.value===''?NaN:+el.value;document.getElementById('vout').dataset.rec='';markStale();});
 // The overall orbital width and height are the averages of the right and left values, so either can be typed.
-const SIDES=['Ec-Dc','UMo-Lmo'];
 D.codes.forEach((code,k)=>{if(!SIDES.includes(code))return;
  document.getElementById('in'+k).closest('.inp').insertAdjacentHTML('afterend',`<div class="rl" id="rl${k}" hidden><span></span>
-  <div class="fld"><input type="number" step="0.01" placeholder="Right" aria-label="Right ${D.names[k].toLowerCase()}"><span>mm</span></div>
-  <div class="fld"><input type="number" step="0.01" placeholder="Left" aria-label="Left ${D.names[k].toLowerCase()}"><span>mm</span></div>
-  <em>${L[k]} is filled in as the average of right and left</em></div>`);
+  <div class="fld"><small>Right</small><input type="number" step="0.01" aria-label="Right ${D.names[k].toLowerCase()}"><span>mm</span></div>
+  <div class="fld"><small>Left</small><input type="number" step="0.01" aria-label="Left ${D.names[k].toLowerCase()}"><span>mm</span></div>
+  <em>${L[k]} = average of right and left. Fill in both.</em></div>`);
  const [r,l]=document.querySelectorAll(`#rl${k} input`);
- const fill=()=>{if(+r.value>0&&+l.value>0){v[k]=(+r.value + +l.value)/2;document.getElementById('in'+k).value=v[k].toFixed(2);document.getElementById('vout').dataset.rec='';markStale();}};
+ // With only one side there is no average: empty the box, so an old value is never used by mistake.
+ const fill=()=>{const both=+r.value>0&&+l.value>0;v[k]=both?(+r.value + +l.value)/2:NaN;
+  document.getElementById('in'+k).value=both?v[k].toFixed(2):'';document.getElementById('vout').dataset.rec='';markStale();};
  r.oninput=l.oninput=fill;
  document.getElementById('in'+k).addEventListener('input',()=>{r.value=l.value='';});});
 document.getElementById('rltog').onclick=e=>{const open=document.getElementById('rl'+D.codes.indexOf(SIDES[0])).hidden;
  SIDES.forEach(c=>document.getElementById('rl'+D.codes.indexOf(c)).hidden=!open);
  e.target.textContent=open?'Hide right and left entry':'Enter right and left orbits separately';};
 // A changed value leaves the old result on screen until the user estimates again, so mark it as out of date.
-function markStale(){document.getElementById('result').classList.add('stale');document.getElementById('acc').classList.add('stale');const m=document.getElementById('msg');m.className='msg info';m.textContent='Values changed. Click Estimate sex to update the result.';}
+function markStale(){document.getElementById('result').classList.add('stale');const m=document.getElementById('msg');m.className='msg info';m.textContent='Values changed. Click Estimate sex to update the result.';}
 const mark=(k,on)=>document.querySelectorAll(`[data-m="${k}"]`).forEach(e=>e.classList.toggle('on',on));
 document.querySelectorAll('.inp,.bdg,.dim').forEach(e=>{e.onmouseenter=()=>mark(e.dataset.m,true);e.onmouseleave=()=>mark(e.dataset.m,false);
  e.addEventListener('focusin',()=>mark(e.dataset.m,true));e.addEventListener('focusout',()=>mark(e.dataset.m,false));});
 document.getElementById('go').onclick=estimate;
-document.querySelectorAll('.ai .ah').forEach(h=>h.onclick=()=>{const ai=h.parentElement,open=!ai.classList.contains('open');
- document.querySelectorAll('.ai').forEach(x=>x.classList.remove('open'));if(open)ai.classList.add('open');});
 
 function svgPlot(w,h,xd,yd,pad){const[l,t,b,r]=pad||[40,10,30,10];return{x:v=>l+(v-xd[0])/(xd[1]-xd[0])*(w-l-r),y:v=>h-b-(v-yd[0])/(yd[1]-yd[0])*(h-t-b),w,h,l,t,b,r}}
 function estimate(){
  const msg=document.getElementById('msg');msg.className='msg';msg.textContent='';
+ const half=v.map((x,k)=>{const s=[...document.querySelectorAll(`#rl${k} input`)];return !(x>0)&&s.some(e=>e.value!=='')?L[k]:null}).filter(Boolean);
+ if(half.length){msg.className='msg err';msg.textContent=`Enter both the right and the left value for ${half.join(' and ')}, or type the average directly.`;return}
  if(v.some(x=>!(x>0))){msg.className='msg err';msg.textContent='Enter a positive number for all four measurements first.';return}
  const out=v.map((x,k)=>x<D.range[k][0]||x>D.range[k][1]?L[k]:null).filter(Boolean);
  if(out.length){msg.className='msg warn';msg.textContent=`Outside the range seen in training: ${out.join(', ')}. The estimate is less reliable.`}
  try{localStorage.setItem('cranio_values',JSON.stringify(v))}catch(e){} v2=null;
  v.forEach((x,k)=>document.querySelector(`#in${k}`).closest('.inp').classList.toggle('warn',x<D.range[k][0]||x>D.range[k][1]));
  const z=zscore(v),p=qcnnZ(z),male=p>=.5;
- document.getElementById('result').classList.toggle('fem',!male);document.getElementById('result').classList.remove('stale');document.getElementById('acc').classList.remove('stale');
+ document.getElementById('result').classList.toggle('fem',!male);document.getElementById('result').classList.remove('stale');
  document.getElementById('needle').style.transform=`rotate(${(p-.5)*180}deg)`;
  document.getElementById('verdict').textContent=male?'Male':'Female';
  document.getElementById('vout').textContent=`model output ${p.toFixed(2)} · threshold 0.50`;
@@ -338,40 +315,6 @@ function estimate(){
   nf=near.reduce((s,c)=>s+c[2],0),nm=near.reduce((s,c)=>s+c[3],0);
  document.getElementById('f2t').textContent=nf+nm?`of the skulls with a similar ${D.names[ay].toLowerCase()} and ${D.names[ax].toLowerCase()} (within about 1 mm) are male`:'no skull in the dataset has a similar orbital width and nasal height';
  countUp(document.getElementById('f2'),nm,x=>nf+nm?Math.round(x)+' / '+(nf+nm):'–');countUp(document.getElementById('f1'),Math.round((male?share:1-share)*100),x=>Math.round(x)+'%');
- // why 1: influence (replace each value by the training average)
- const inf=z.map((_,k)=>{const zz=z.slice();zz[k]=0;return p-qcnnZ(zz)});
- document.getElementById('why1').innerHTML='<p class="sub" style="margin:0 0 6px">How far each measurement moved the output, compared with an average value.</p>'+inf.map((d,k)=>{const w=Math.min(Math.abs(d)/.3,1)*50;
-  return`<div class="hb"><span><b style="color:var(--teal)">${L[k]}</b> ${D.names[k]}</span><div class="htrack"><div class="hbar" style="left:${d>=0?50:50-w}%;width:${w}%;background:${d>=0?'var(--teal2)':'#E9A27A'}"></div></div><b>${Math.abs(d)<.005?'0.00':(d>0?'+':'−')+Math.abs(d).toFixed(2)}</b></div>`}).join('')+
-  '<div class="legend"><span>← towards female</span><span style="margin-left:auto">towards male →</span></div>';
- // why 2: scatter of the two most separating measurements
- const P=svgPlot(560,300,D.range[ax],D.range[ay],[46,10,40,10]);let s='';
- [0.25,.5,.75].forEach(f=>{const gx=D.range[ax][0]+f*(D.range[ax][1]-D.range[ax][0]),gy=D.range[ay][0]+f*(D.range[ay][1]-D.range[ay][0]);
-  s+=`<line x1="${P.x(gx)}" x2="${P.x(gx)}" y1="10" y2="260" stroke="#EEF3F2"/><text x="${P.x(gx)}" y="278" font-size="13" fill="#4B6B66" text-anchor="middle">${gx.toFixed(0)}</text>
-  <line x1="46" x2="550" y1="${P.y(gy)}" y2="${P.y(gy)}" stroke="#EEF3F2"/><text x="40" y="${P.y(gy)+4}" font-size="13" fill="#4B6B66" text-anchor="end">${gy.toFixed(0)}</text>`});
- const most=Math.max(...G.cells.map(c=>c[2]+c[3]));
- G.cells.forEach(([gx,gy,f,m])=>{const x0=P.x(gx),x1=P.x(gx+G.bin),y0=P.y(gy+G.bin),y1=P.y(gy),share=m/(f+m);
-  s+=`<rect x="${Math.min(x0,x1).toFixed(1)}" y="${Math.min(y0,y1).toFixed(1)}" width="${Math.abs(x1-x0).toFixed(1)}" height="${Math.abs(y1-y0).toFixed(1)}" fill="${share>=.5?'#0F766E':'#B45309'}" opacity="${(.15+.65*(f+m)/most).toFixed(2)}"><title>${f+m} skulls: ${m} male, ${f} female</title></rect>`});
- {const x0=P.x(cx-G.bin),x1=P.x(cx+2*G.bin),y0=P.y(cy+2*G.bin),y1=P.y(cy-G.bin);
-  s+=`<rect x="${Math.min(x0,x1)}" y="${Math.min(y0,y1)}" width="${Math.abs(x1-x0)}" height="${Math.abs(y1-y0)}" fill="none" stroke="#17433F" stroke-width="2" stroke-dasharray="5 4"/>`;}
- s+=`<circle cx="${P.x(v[ax])}" cy="${P.y(v[ay])}" r="9" fill="#17433F" stroke="#fff" stroke-width="3"><animate attributeName="r" values="9;13;9" dur="1.6s" repeatCount="indefinite"/></circle>`;
- s+=`<text x="300" y="298" font-size="13.5" fill="#17433F" text-anchor="middle">D · ${D.names[ax]} (mm)</text><text transform="translate(12 140) rotate(-90)" font-size="13.5" fill="#17433F" text-anchor="middle">A · ${D.names[ay]} (mm)</text>`;
- document.getElementById('why2').innerHTML=`<svg viewBox="0 0 560 300" style="width:100%;height:300px">${s}</svg><div class="legend"><span><i style="background:#B45309"></i>mostly female</span><span><i style="background:#0F766E"></i>mostly male</span><span>darker = more skulls (1 mm squares)</span><span><i style="background:#17433F"></i>this skull</span><span>▭ similar skulls</span></div>`;
- // why 3: what-if curves
- let w3='';D.names.forEach((nm,k)=>{const[lo,hi]=D.range[k],P=svgPlot(270,140,[lo,hi],[0,1],[30,26,22,8]);let pts=[],cross=null,prev=null;
-  for(let i=0;i<=40;i++){const x=lo+i/40*(hi-lo),mm=v.slice();mm[k]=x;const q=qcnn(mm);pts.push(`${P.x(x).toFixed(1)},${P.y(q).toFixed(1)}`);if(prev!==null&&(prev>=.5)!=(q>=.5)&&cross===null)cross=x;prev=q}
-  w3+=`<g transform="translate(${(k%2)*285} ${Math.floor(k/2)*150})"><rect x="30" y="26" width="232" height="46" fill="#EAF6F2"/><rect x="30" y="72" width="232" height="46" fill="#FBF0E8"/>
-  <text x="30" y="16" font-size="14.5" font-weight="700" fill="#17433F"><tspan fill="#0F766E">${L[k]}</tspan> ${nm}</text><text x="262" y="16" font-size="13" fill="#4B6B66" text-anchor="end">${cross?'flips at '+cross.toFixed(1)+' mm':'never flips'}</text>
-  ${cross?`<line x1="${P.x(cross)}" x2="${P.x(cross)}" y1="26" y2="118" stroke="#17433F" stroke-dasharray="4 3"/>`:''}
-  <polyline points="${pts.join(' ')}" fill="none" stroke="#17433F" stroke-width="2.4"/><circle cx="${P.x(v[k])}" cy="${P.y(qcnn(v))}" r="6" fill="#0F766E" stroke="#fff" stroke-width="2"/>
-  <text x="30" y="134" font-size="12" fill="#4B6B66">${lo.toFixed(0)}</text><text x="262" y="134" font-size="12" fill="#4B6B66" text-anchor="end">${hi.toFixed(0)} mm</text></g>`});
- document.getElementById('why3').innerHTML=`<svg viewBox="0 0 560 290" style="width:100%;height:300px">${w3}</svg><div class="legend"><span><i style="background:#BFE6DA;border-radius:2px"></i>male side</span><span><i style="background:#F8DCC6;border-radius:2px"></i>female side</span><span>others kept fixed</span></div>`;
- // why 4: calibration
- let w4='';const P4=svgPlot(560,250,[0,1],[0,1],[46,12,34,10]);
- D.calib.forEach(([sh,n],b)=>{const x=P4.x(b/10)+5,wd=P4.x(.1)-P4.x(0)-10,hl=b==bin;
-  w4+=`<rect x="${x}" y="${P4.y(sh)}" width="${wd}" height="${P4.y(0)-P4.y(sh)}" rx="4" fill="${hl?'#17433F':(b>=5?'#7CC4B4':'#F0B98F')}"/><text x="${x+wd/2}" y="${P4.y(sh)-5}" font-size="12" text-anchor="middle" fill="#17433F">${Math.round(sh*100)}%</text>`});
- [0,.5,1].forEach(t=>w4+=`<text x="${P4.x(t)}" y="232" font-size="13" text-anchor="middle" fill="#4B6B66">${t}</text>`);
- w4+=`<line x1="${P4.x(0)}" y1="${P4.y(0)}" x2="${P4.x(1)}" y2="${P4.y(1)}" stroke="#9FB5B0" stroke-dasharray="5 4"/><text x="300" y="254" font-size="13.5" text-anchor="middle" fill="#17433F">model output on test skulls → share that were really male</text>`;
- document.getElementById('why4').innerHTML=`<svg viewBox="0 0 560 260" style="width:100%;height:270px">${w4}</svg><p class="sub" style="margin:6px 0 0">Dark bar = outputs like this one (${(bin/10).toFixed(1)}–${((bin+1)/10).toFixed(1)}, ${n} test skulls). Dashed line = a perfectly calibrated model.</p>`;
  const g=document.getElementById('eth').value,fq=D.models.find(m=>m.final);
  document.getElementById('f3').textContent=((g?fq.eth[g]:fq.mean)['Macro F1']*100).toFixed(1)+'%';
  document.getElementById('f3t').textContent=g?`QCNN macro F1 on ${g} test skulls`:'QCNN macro F1 on unseen test skulls';
@@ -536,7 +479,7 @@ document.getElementById('eth').insertAdjacentHTML('beforeend',Object.keys(D.mode
 document.getElementById('eth').onchange=estimate;
 if(D.records.length){const r=document.getElementById('records');
  r.innerHTML=`<select id="rec"><option value="">Load a record from your uploaded file…</option>${D.records.map((x,i)=>`<option value="${i}">${x.label}</option>`).join('')}</select>`;
- document.getElementById('rec').onchange=e=>{const x=D.records[+e.target.value];if(!x)return;v=x.values.slice();
+ document.getElementById('rec').onchange=e=>{const x=D.records[+e.target.value];if(!x)return;v=x.values.slice();document.querySelectorAll('.rl input').forEach(i=>i.value='');
   v.forEach((y,k)=>document.getElementById('in'+k).value=y.toFixed(2));document.getElementById('vout').dataset.rec=x.sex||'';estimate()}}
 /* ---------- ethnicity evidence (notebooks 26 and 30) ---------- */
 (function(){const E=D.ethnicity,pc=x=>(x*100).toFixed(1)+'%',lo=.6,hi=.9,X=x=>((x-lo)/(hi-lo)*100).toFixed(1)+'%';

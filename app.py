@@ -1,7 +1,8 @@
 """CranioLab: sex estimation from orbital and nasal measurements with a quantum convolutional neural network.
 
 Run with:  streamlit run app.py
-Estimate, Model and Comparison are drawn by craniolab/explorer.py; Batch is in craniolab/pages.
+Estimate is drawn by craniolab/explorer.py; Batch is in craniolab/pages. The Model ("p2") and Comparison ("p3")
+pages were taken out of the app after user testing; adding them to PAGES and TABS brings them back.
 Every result they show is read from the results folder."""
 
 import streamlit as st
@@ -13,7 +14,8 @@ from craniolab.style import apply_style
 st.set_page_config(page_title="CranioLab", page_icon="🧬", layout="wide", initial_sidebar_state="collapsed")
 apply_style()
 
-PAGES = {"Estimate": "p1", "Model": "p2", "Comparison": "p3", "Batch": None}
+PAGES = {"Estimate": "p1", "Batch": None}
+TABS = {"Estimate": ("Estimate", ":material/straighten:"), "Batch": ("Batch estimate", ":material/table_rows:")}
 
 for key in ("cleaned_data", "dataset_key", "batch"):
     st.session_state.setdefault(key, None)
@@ -27,11 +29,13 @@ def open_page(name):
 
 
 with st.container(key="cranio_nav"):
-    brand, *tabs, chip = st.columns([2.2, 1, .9, 1.2, 1, 1.8], gap="small", vertical_alignment="center")
+    brand, switch, chip = st.columns([1, 1.5, 1], gap="small", vertical_alignment="center")
     brand.markdown('<div class="cranio-brand"><span>◒</span>CranioLab</div>', unsafe_allow_html=True)
-    for number, (tab, name) in enumerate(zip(tabs, PAGES), start=1):
-        tab.button(f"{number} · {name}", key=f"nav_{name}", on_click=open_page, args=(name,), width="stretch",
-                   type="primary" if st.session_state.page == name else "secondary")
+    with switch.container(key="cranio_switch", horizontal=True, gap=None):
+        for name in PAGES:
+            label, icon = TABS[name]
+            st.button(label, icon=icon, key=f"nav_{name}", on_click=open_page, args=(name,), width="stretch",
+                      type="primary" if st.session_state.page == name else "secondary")
     model = explorer.results.final_model()
     if model is not None:
         chip.markdown(f'<div class="cranio-chip">QCNN · {model.settings["parameters"]} parameters</div>', unsafe_allow_html=True)

@@ -11,6 +11,8 @@ from pennylane import numpy as pnp
 from qcnn_experiments import build_model
 
 MODEL_FOLDER = Path(__file__).resolve().parent.parent / "results" / "final_qcnn"
+# The two orbital inputs are averages of the right and left orbit, so the app names them that way.
+AVERAGES = {"Ec-Dc Orbital Width": "Average orbital width", "UMo-Lmo Orbital Height": "Average orbital height"}
 
 
 @dataclass
@@ -25,7 +27,7 @@ class FinalQCNN:
     def __init__(self, folder=MODEL_FOLDER):
         folder = Path(folder)
         self.settings = json.loads((folder / "settings.json").read_text(encoding="utf-8"))
-        self.inputs = self.settings["inputs"]          # column name -> short label
+        self.inputs = {**self.settings["inputs"], **AVERAGES}  # column name -> label shown
         self.threshold = self.settings["threshold"]
         self.scaler = joblib.load(folder / "scaler.joblib")
         self.weights = pnp.array(np.load(folder / "weights.npy"), requires_grad=False)

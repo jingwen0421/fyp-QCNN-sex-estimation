@@ -162,7 +162,20 @@ class BatchEstimation(unittest.TestCase):
         self.assertEqual(sides_only.missing_columns, [])
         self.assertTrue(np.allclose(sides_only.table["Model output"], full.table["Model output"]))
         without_left = self.table.head(20).drop(columns=list(SIDES) + ["LEc-LDc Left Orbital Width"])
-        self.assertEqual(self.estimate(without_left).missing_columns, ["Orbital width"])
+        self.assertEqual(self.estimate(without_left).missing_columns, ["Average orbital width"])
+
+    def test_blank_overall_orbit_is_averaged_and_one_side_is_not_enough(self):
+        from craniolab.batch import SIDES
+        from craniolab.explorer import uploaded_records
+        full = self.estimate(self.table.head(3))
+        blank = self.table.head(3).copy()
+        blank[list(SIDES)] = np.nan
+        filled = self.estimate(blank)
+        self.assertEqual(filled.skipped, 0)
+        self.assertTrue(np.allclose(filled.table["Model output"], full.table["Model output"]))
+        self.assertEqual(len(uploaded_records(blank, list(self.model.inputs))), 3)
+        blank.loc[blank.index[0], "LEc-LDc Left Orbital Width"] = np.nan
+        self.assertEqual(self.estimate(blank).skipped, 1)
 
     def test_updated_workbook_nasal_height_heading_is_accepted(self):
         full = self.estimate(self.table.head(20))
@@ -172,7 +185,7 @@ class BatchEstimation(unittest.TestCase):
 
     def test_missing_value_is_skipped_and_unusual_value_flagged(self):
         table = self.table.head(3).copy()
-        first, last = list(self.model.inputs)[0], list(self.model.inputs)[-1]
+        first, last = "RAI-LAI Nasal Width", list(self.model.inputs)[-1]
         table.loc[table.index[0], first] = None
         table.loc[table.index[1], last] = 200.0
         batch = self.estimate(table)

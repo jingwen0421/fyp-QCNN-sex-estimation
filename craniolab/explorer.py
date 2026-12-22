@@ -1,4 +1,4 @@
-"""The Estimate, Model and Comparison pages.
+"""The Estimate page, and the Model and Comparison pages that the app no longer links to (app.py).
 
 They are one HTML page (explorer.html) that runs the final QCNN in the browser, so every chart
 updates as soon as a value changes. This module collects what that page shows from the saved
@@ -16,6 +16,7 @@ import streamlit as st
 from sklearn.metrics import accuracy_score, f1_score, recall_score, roc_auc_score
 
 from craniolab import results
+from craniolab.batch import input_values
 from craniolab.measurements import find_column
 from craniolab.style import TEAL, missing
 
@@ -40,8 +41,11 @@ FILES = [f"{FAIR}/app_summary.csv", f"{FAIR}/app_model_info.csv", f"{FAIR}/app_t
 # Gray's Anatomy (1918), Fig. 190 "The skull from the front", H. V. Carter. Public domain,
 # downloaded from Wikimedia Commons (File:Gray190.png) and kept here so the app works offline.
 SKULL_IMAGE = Path(__file__).resolve().parent / "Gray190.png"
-SKULL_LINES = {"A": (76, 290, 181, 290), "B": (128, 246, 128, 338), "C": (171, 372, 245, 372), "D": (208, 259, 208, 413)}
-SKULL_BADGES = {"A": (40, 290), "B": (128, 226), "C": (270, 372), "D": (208, 228)}
+# Ends of each line, on the landmarks named in the dataset: A lateral orbital margin (Ec) to dacryon (Dc), B upper to
+# lower orbital margin (UMo-Lmo), C widest part of the nasal opening (RAI-LAI), D rhinion, the lower tip of the nasal
+# bones (Rh), to nasospinale, the bottom midpoint of the opening (Ns). D does not start at the nasion higher up.
+SKULL_LINES = {"A": (77, 285, 170, 285), "B": (128, 246, 128, 338), "C": (170, 385, 241, 385), "D": (208, 312, 208, 413)}
+SKULL_BADGES = {"A": (40, 285), "B": (128, 226), "C": (270, 385), "D": (270, 330)}
 
 
 def scores(actual, probability):
@@ -177,10 +181,10 @@ def uploaded_records(table, inputs):
     """Records of the uploaded file that have all four measurements, for the "load a record" list."""
     if table is None:
         return []
-    columns = [find_column(table, name) for name in inputs]
-    if None in columns:
+    columns = [input_values(table, name) for name in inputs]  # the same rules as the Batch page
+    if any(column is None for column in columns):
         return []
-    values = table[columns].apply(pd.to_numeric, errors="coerce")
+    values = pd.concat(columns, axis=1)
     sex = table[find_column(table, "Gender")].astype("string") if find_column(table, "Gender") else None
     records = []
     for position, (index, row) in enumerate(values.iterrows(), start=1):

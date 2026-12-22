@@ -37,14 +37,16 @@ def recorded_sex(table):
 
 
 def input_values(table, name):
-    """One model input as numbers: its own column, else the average of its right and left columns."""
+    """One model input as numbers: its own column; where that is absent or blank, the average of right and left."""
     column = next(filter(None, (find_column(table, n) for n in (name, *ALIASES.get(name, ())))), None)
-    if column is not None:
-        return pd.to_numeric(table[column], errors="coerce")
+    values = None if column is None else pd.to_numeric(table[column], errors="coerce")
     sides = [find_column(table, side) for side in SIDES.get(name, ())]
     if sides and all(sides):
-        return table[sides].apply(pd.to_numeric, errors="coerce").mean(axis=1, skipna=False)
-    return None
+        pair = table[sides].apply(pd.to_numeric, errors="coerce")
+        average = pair.where(pair > 0).mean(axis=1, skipna=False)  # both sides are needed for an average
+        blank = None if column is None else table[column].isna()
+        values = average if values is None else values.where(~blank, average)
+    return values
 
 
 def estimate_file(table, model):

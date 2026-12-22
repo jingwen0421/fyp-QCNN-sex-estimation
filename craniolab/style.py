@@ -19,17 +19,22 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMarkdownContaine
 [data-testid="stSidebarCollapsedControl"], [data-testid="stToolbar"] { display: none; }
 .block-container { max-width: 1340px; padding-top: 1rem; padding-bottom: 1rem; }
 [data-testid="stElementContainer"]:has(iframe) { margin-top: -.4rem; }
-/* Navigation bar, drawn like the pill tabs of the pages below it */
-.st-key-cranio_nav { border-bottom: 1px solid #D6E7E2; padding-bottom: .6rem; margin-bottom: .4rem; }
-.st-key-cranio_nav [data-testid="stHorizontalBlock"] { flex-wrap: nowrap; gap: .3rem; }
+/* Navigation bar: logo, one switch with a tab for each page, and the model */
+.st-key-cranio_nav { border-bottom: 1px solid #D6E7E2; padding-bottom: .8rem; margin-bottom: .4rem; }
+.st-key-cranio_nav [data-testid="stHorizontalBlock"] { flex-wrap: nowrap; }
 .st-key-cranio_nav [data-testid="stColumn"] { min-width: 0; }
-.st-key-cranio_nav button { border: 1px solid transparent; border-radius: 999px; white-space: nowrap; min-height: 2.4rem;
-                            background: transparent; color: #4B6B66; font-weight: 600; transition: .2s; }
-.st-key-cranio_nav button:hover { background: #E8F5F1; color: #17433F; border-color: transparent; }
-.st-key-cranio_nav button[kind="primary"], .st-key-cranio_nav button[kind="primary"]:hover { background: #17433F; color: #FFFFFF; }
+.st-key-cranio_nav [data-testid="stMarkdownContainer"] { margin-bottom: 0; }
+.st-key-cranio_switch { max-width: 25rem; margin: 0 auto; padding: .3rem; gap: .25rem; flex-wrap: nowrap; background: #E3EFEB; border-radius: 999px; }
+.st-key-cranio_switch > * { flex: 1 1 0; min-width: 0; }
+.st-key-cranio_switch button { border: 0; border-radius: 999px; white-space: nowrap; min-height: 2.5rem; background: transparent;
+                               color: #4B6B66; transition: background .2s, color .2s, box-shadow .2s; }
+.st-key-cranio_switch button p { font-weight: 700; }
+.st-key-cranio_switch button:hover { background: #F7FAF9; color: #17433F; }
+.st-key-cranio_switch button:focus-visible { outline: 3px solid #14B8A6; outline-offset: 2px; }
+.st-key-cranio_switch button[kind="primary"], .st-key-cranio_switch button[kind="primary"]:hover { background: #0F766E; color: #FFFFFF; box-shadow: 0 2px 8px #0F766E40; }
 @media (max-width: 1000px) { .st-key-cranio_nav [data-testid="stColumn"]:last-child, .st-key-cranio_nav [data-testid="stColumn"]:first-child { display: none; }
   .st-key-cranio_nav [data-testid="stColumn"] { flex: 1 1 auto !important; width: auto !important; }
-  .st-key-cranio_nav button { padding: 0 .6rem; font-size: .85rem; } .cranio-brand { font-size: 1.05rem; } }
+  .st-key-cranio_switch { max-width: none; } }
 .cranio-brand { display: flex; align-items: center; gap: .6rem; font-size: 1.25rem; font-weight: 800; color: #17433F; }
 .cranio-brand span { width: 1.9rem; height: 1.9rem; border-radius: .55rem; background: #0F766E; color: #FFFFFF;
                      display: grid; place-items: center; font-size: 1rem; }
@@ -75,11 +80,6 @@ h1, h2, h3, h4 { color: #17433F; letter-spacing: -.01em; }
 def apply_style():
     # No blank lines inside CSS: Markdown would end the HTML block there and print the rest as text.
     st.markdown(CSS, unsafe_allow_html=True)
-
-
-def page_heading(title, label):
-    st.markdown(f'<div class="cranio-kicker">{label}</div><h1 class="cranio-title">{title}</h1>',
-                unsafe_allow_html=True)
 
 
 def missing(notebook):
