@@ -41,6 +41,7 @@ CSS = """<style>
 .cranio-steps b { width: 34px; height: 34px; border-radius: 50%; background: #FFFFFF; color: #0F766E; display: grid; place-items: center; }
 @media (max-width: 1000px) { .cranio-needs { grid-template-columns: 1fr; } .cranio-result .top { gap: 1.4rem; } .cranio-result svg { width: 150px; } }
 @media (max-width: 420px) { .cranio-result .top { flex-direction: column; } .cranio-result svg { width: 190px; } .cranio-result .sexes { grid-template-columns: 1fr 1fr; gap: 1.6rem; } }
+@media (max-width: 480px) { .st-key-batch_view [role="radiogroup"] { flex-wrap: wrap; overflow: visible; row-gap: .4rem; } }
 </style>"""
 
 
@@ -55,7 +56,7 @@ def render():
         st.markdown('<div class="cranio-h">Upload a measurement file<small>One row for each case, in millimetres</small></div>',
                     unsafe_allow_html=True)
         file = st.file_uploader("Measurement file", type=["xls", "xlsx", "csv"], label_visibility="collapsed")
-        needs = "".join(f"<div><b>{LETTERS[i]}</b><span>{label}<small>{'of right and left · ' if name in SIDES else ''}{name.split()[0]}</small></span></div>"
+        needs = "".join(f"<div><b>{LETTERS[i]}</b><span>{label}<small>{'(right + left) ÷ 2 · ' if name in SIDES else ''}{name.split()[0]}</small></span></div>"
                         for i, (name, label) in enumerate(model.inputs.items()))
         st.markdown(f'<div class="cranio-needs">{needs}</div>', unsafe_allow_html=True)
         st.markdown('<div class="cranio-tip">The averages can also be given as right and left columns; the app averages them. '
