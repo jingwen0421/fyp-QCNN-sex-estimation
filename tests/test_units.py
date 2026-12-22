@@ -273,6 +273,18 @@ class BatchEstimation(unittest.TestCase):
         self.assertIn("1,042 cases", text)
         self.assertNotIn("recorded", text.lower())
 
+    def test_unreadable_file_clears_the_results_of_the_file_before(self):
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_file(str(PROJECT / "app.py"), default_timeout=180)
+        app.session_state["page"] = "Batch"
+        app.run()
+        for name, contents, shown in (("good.csv", b"Orbital width,Orbital height,Nasal width,Nasal height\n42,36,26,32\n", True),
+                                      ("bad.xlsx", b"not an excel file", False)):
+            app.file_uploader[0].set_value((name, contents, "text/csv")).run()
+            self.assertFalse(app.exception)
+            self.assertEqual("batch" in app.session_state, shown, name)
+            self.assertEqual(len(app.error), 0 if shown else 1, name)
+
 
 class AppErrorHandling(unittest.TestCase):
     def test_upload_without_required_columns_still_shows_the_estimate_page(self):

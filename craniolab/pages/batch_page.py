@@ -97,6 +97,8 @@ def load(file, model):
     try:
         table = read_upload(file.name, contents)
     except Exception as error:  # Excel readers raise their own error types for damaged files
+        for old in ("batch", "cleaned_data", "dataset_key"):  # never leave another file's results beside this one
+            st.session_state.pop(old, None)
         st.error(f"Could not read the file: {error}")
         return
     with st.spinner(f"Estimating {len(table):,} cases…"):
