@@ -3,7 +3,7 @@
 Only the case's row number, the four measurements and the estimate are kept. Other columns, such as recorded
 sex, ethnicity and case or autopsy numbers, are not used and never copied into the results."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
@@ -28,6 +28,13 @@ class Batch:
     table: pd.DataFrame        # one row per case that could be estimated
     skipped: int               # cases with a missing or non-positive measurement
     missing_columns: list      # model inputs the file has no column for
+    problems: pd.DataFrame = field(default_factory=pd.DataFrame)  # the skipped cases, their values and the reason
+
+    def download(self):
+        """Every case of the file in its own order; skipped cases have no estimate but say why."""
+        if self.problems.empty:
+            return self.table
+        return pd.concat([self.table, self.problems]).sort_values("Case")[[*self.table.columns, "Skipped because"]]
 
 
 def numbers(column):
@@ -60,6 +67,13 @@ def input_values(table, name):
         for label in columns:
             sides[label] = pair[label].where(blank & ~wrong)
     return (None, None) if values is None else (values, sides)
+
+
+def left_blank(table, name):
+    """Cases where nothing at all was entered for a model input: not its own value, nor right or left."""
+    headings = (name, *ALIASES.get(name, ()), *SIDES.get(name, ()))
+    columns = [column for column in (find_column(table, heading) for heading in headings) if column is not None]
+    return pd.DataFrame({column: not_measured(table[column]) for column in columns}).all(axis=1)
 
 
 def side_values(table, name):
@@ -95,7 +109,12 @@ def estimate_file(table, model, side_limits=None):
     usable = values.notna().all(axis=1) & (values > 0).all(axis=1)
 
     out = pd.DataFrame({"Case": np.arange(1, len(table) + 1)}, index=table.index)
-    out = out.join(values.round(2))[usable]
+    out = out.join(values.round(2))
+    reasons = pd.DataFrame({label: np.select([values[label] > 0, left_blank(table, name)],
+                                             ["", f"{label.lower()} missing"], f"{label.lower()} not a positive number")
+                            for name, label in model.inputs.items()}, index=table.index)
+    problems = out[~usable].assign(**{"Skipped because": ["; ".join(filter(None, row)) for row in reasons[~usable].to_numpy()]})
+    out = out[usable]
 
     measured = values[usable].to_numpy(float)
     probability = model.probability(model.scaler.transform(measured)) if len(measured) else np.array([])
@@ -108,4 +127,4 @@ def estimate_file(table, model, side_limits=None):
     for note, marks in ((NOTES[1], apart), (NOTES[2], unequal)):
         out[note] = [", ".join(letter for letter, marked in row.items() if marked) for row in marks[usable].to_dict("records")]
 
-    return Batch(out.reset_index(drop=True), int((~usable).sum()), [])
+    return Batch(out.reset_index(drop=True), int((~usable).sum()), [], problems.reset_index(drop=True))

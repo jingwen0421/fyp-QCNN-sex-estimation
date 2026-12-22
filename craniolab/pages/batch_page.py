@@ -13,6 +13,7 @@ from craniolab.style import TEAL, missing
 
 LETTERS = "ABCD"
 FEMALE, MALE = "#F6C89F", "#7FE0CC"
+NAMED_SKIPS = 3  # skipped cases named in the result card; all of them are listed under File checks
 STYLED_ROWS = 20000  # above this the table is shown without colours, which pandas draws cell by cell
 # Kept with the page that uses them, so the page never shows without its styles.
 CSS = """<style>
@@ -86,7 +87,7 @@ def render():
         if not batch.missing_columns and len(batch.table):
             show_cases(batch, st.session_state.dataset_key)
         with st.expander("File checks"):
-            show_checks(st.session_state.cleaned_data)
+            show_checks(st.session_state.cleaned_data, batch)
 
 
 def load(file, model):
@@ -139,7 +140,10 @@ def show_result(batch):
     if unequal:
         facts.append((unequal, "where the average does not match right and left: the average given was used"))
     if batch.skipped:
-        facts.append((batch.skipped, "skipped: a measurement is missing or not a positive number"))
+        named = [f"case {case} ({reason})" for case, reason in
+                 batch.problems[["Case", "Skipped because"]].head(NAMED_SKIPS).itertuples(index=False)]
+        more = batch.skipped - len(named)
+        facts.append((batch.skipped, "skipped: " + ", ".join(named) + (f" and {more:,} more, listed in File checks" if more else "")))
     rows = "".join(f"<div><b>{value:,}</b><span>{text}</span></div>" for value, text in facts)
     st.markdown(f'<div class="cranio-result"><div class="top">{ring}<div class="sexes">{sexes}</div></div>'
                 f'<div class="facts">{rows}</div></div>', unsafe_allow_html=True)
@@ -153,7 +157,7 @@ def show_cases(batch, key):
             st.markdown('<div class="cranio-h">All cases</div>', unsafe_allow_html=True, width="content")
             view = st.segmented_control("Show", ["All", "Female", "Male", "Outside training range"],
                                         default="All", key="batch_view", label_visibility="collapsed") or "All"
-            st.download_button("Download estimates (CSV)", table.to_csv(index=False), type="primary", icon=":material/download:",
+            st.download_button("Download estimates (CSV)", batch.download().to_csv(index=False), type="primary", icon=":material/download:",
                                file_name=f"cranioLab_estimates_{key[0].rsplit('.', 1)[0]}.csv", mime="text/csv")
         shown = table
         if view in ("Female", "Male"):
@@ -182,7 +186,10 @@ def show_cases(batch, key):
             **{m: st.column_config.NumberColumn(f"{m} (mm)", format="%.2f") for m in measurements}})
 
 
-def show_checks(data):
+def show_checks(data, batch):
+    if batch.skipped and not batch.problems.empty:
+        st.markdown("**Skipped cases**")
+        st.dataframe(batch.problems[["Case", "Skipped because"]], hide_index=True, width="stretch")
     st.markdown("**Missing values per column**")
     st.dataframe(data.isna().sum().rename("Missing").rename_axis("Column").reset_index(), hide_index=True, width="stretch")
     st.metric("Duplicate rows", int(data.duplicated().sum()))

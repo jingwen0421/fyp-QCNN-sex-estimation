@@ -273,6 +273,20 @@ class BatchEstimation(unittest.TestCase):
         self.assertIn("1,042 cases", text)
         self.assertNotIn("recorded", text.lower())
 
+    def test_skipped_cases_say_which_and_why(self):
+        from craniolab.measurements import read_upload
+        table = read_upload("a.csv", b"Orbital width,Right orbital height,Left orbital height,Nasal width,Nasal height\n"
+                                     b"42,36,36,26,32\n42,36,36,26,\n42,,,0,32\n42,abc,36,26,-\n42,36,,26,32\n")
+        batch = self.estimate(table)
+        height = self.model.inputs["UMo-Lmo Orbital Height"].lower()
+        self.assertEqual(batch.problems[["Case", "Skipped because"]].values.tolist(), [
+            [2, "nasal height missing"], [3, f"{height} missing; nasal width not a positive number"],
+            [4, f"{height} not a positive number; nasal height missing"]])
+        saved = batch.download()
+        self.assertEqual(list(saved["Case"]), [1, 2, 3, 4, 5])
+        self.assertEqual(list(saved["Estimated sex"].notna()), [True, False, False, False, True])
+        self.assertNotIn("Skipped because", self.estimate(table.head(1)).download())  # only when something was skipped
+
     def test_unreadable_file_clears_the_results_of_the_file_before(self):
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_file(str(PROJECT / "app.py"), default_timeout=180)
