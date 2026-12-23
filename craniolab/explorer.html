@@ -182,12 +182,13 @@ main{padding:2px 2px 28px}
 /* Phones: labels and the result text get the width the wide columns used to take */
 @media (max-width:480px){
  .card{padding:16px 14px} .skull{height:240px}
- .inp{grid-template-columns:28px minmax(0,1fr) 104px;gap:10px;padding:7px 0} .inp > b{width:28px;height:28px} .inp .nm{font-size:15px;line-height:1.3} .inp .nm small{font-size:12.5px}
+ .inp{grid-template-columns:28px minmax(0,1fr) 114px;gap:10px;padding:7px 0} .inp .fld input{min-width:0;padding:8px 3px 8px 6px} .inp .fld span{padding-right:8px} .inp > b{width:28px;height:28px} .inp .nm{font-size:15px;line-height:1.3} .inp .nm small{font-size:12.5px}
  .rl{grid-template-columns:1fr 1fr;padding:0 0 10px} .rl > span{display:none} .rl em{grid-column:1/-1}
  .rl .fld small{padding-left:8px} .rl .fld input{min-width:0}
  .rltog{padding:4px 0} .row{flex-wrap:wrap} #eth,#age{flex:1 0 100%}
  .result{padding:22px 18px} .verdict{font-size:44px} .facts div{grid-template-columns:1fr;gap:2px;padding:11px 14px} .facts b{font-size:22px}
 }
+@media (max-width:320px){.rl{grid-template-columns:1fr}} /* the smallest phones: right above left, so every digit fits */
 </style></head><body>
 <main>
 
